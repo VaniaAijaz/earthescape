@@ -1,0 +1,29 @@
+System Testing — har module ko test karna.
+
+
+
+Analytics UI — aapki desired Smart Greenhouse style design.
+
+
+
+Hadoop / HDFS / MapReduce — abhi setup nahi hua; WSL issue ki wajah se skip kiya tha.
+
+
+
+Real-time climate data integration — actual live sensor/weather data.
+
+
+
+Documentation — project report, installation guide, README.
+
+
+
+Diagrams — DFD, ERD/Database Design, Flowcharts.
+
+
+
+Final testing — bugs fix aur complete verification.
+
+
+
+Project presentation aur demonstration video.

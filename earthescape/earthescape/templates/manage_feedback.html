@@ -1,0 +1,818 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EarthScape | Feedback Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b141b;
+            --sidebar: #101e27;
+            --panel: #14242e;
+            --panel-light: #192d38;
+            --border: #263b46;
+            --green: #49d6a0;
+            --text: #edf5f4;
+            --muted: #91a6ad;
+            --red: #ff6b78;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* HEADER */
+
+        .topbar {
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(73,214,160,0.12);
+            color: var(--green);
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .header-subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .admin-label {
+            color: var(--green);
+            background: rgba(73,214,160,0.1);
+            border: 1px solid rgba(73,214,160,0.22);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* MAIN */
+
+        .main-container {
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 35px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .page-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .btn-back {
+            background: var(--panel-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .btn-back:hover {
+            background: var(--green);
+            color: #09251d;
+            border-color: var(--green);
+        }
+
+        /* SUMMARY */
+
+        .summary-card {
+            background: linear-gradient(135deg, #142d34, #14242e);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 23px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 420px;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .summary-value {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .summary-icon {
+            width: 53px;
+            height: 53px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(73,214,160,0.12);
+            color: var(--green);
+            font-size: 25px;
+        }
+
+        /* CONTENT PANEL */
+
+        .custom-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 26px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: rgba(73,214,160,0.12);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .section-title h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .section-title p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 4px 0 0;
+        }
+
+        /* FILTER */
+
+        .filter-form {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .form-select {
+            min-width: 170px;
+            background-color: var(--panel-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 35px 10px 13px;
+            font-size: 12px;
+            border-radius: 9px;
+        }
+
+        .form-select:focus {
+            background-color: var(--panel-light);
+            color: var(--text);
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(73,214,160,0.09);
+        }
+
+        .form-select option {
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        .btn-filter {
+            background: var(--green);
+            color: #09251d;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .btn-filter:hover {
+            background: #63e6b4;
+            color: #09251d;
+        }
+
+        .btn-reset {
+            background: var(--panel-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .btn-reset:hover {
+            background: #293e4a;
+            color: white;
+        }
+
+        /* FEEDBACK CARD */
+
+        .feedback-card {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 23px;
+            margin-bottom: 17px;
+            transition: 0.3s;
+        }
+
+        .feedback-card:hover {
+            border-color: rgba(73,214,160,0.35);
+            transform: translateY(-2px);
+        }
+
+        .feedback-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(73,214,160,0.12);
+            color: var(--green);
+            font-size: 20px;
+        }
+
+        .feedback-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .feedback-email {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: rgba(73,214,160,0.12);
+            color: var(--green);
+            border: 1px solid rgba(73,214,160,0.2);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .feedback-message {
+            color: #d4e0df;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-top: 1px solid var(--border);
+            padding-top: 15px;
+        }
+
+        .submitted-date {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .btn-delete {
+            background: rgba(255,107,120,0.12);
+            color: var(--red);
+            border: 1px solid rgba(255,107,120,0.2);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            background: var(--panel-light);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+        }
+
+        .empty-state i {
+            font-size: 45px;
+            color: var(--muted);
+        }
+
+        .empty-state h5 {
+            margin-top: 17px;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 7px 0 0;
+        }
+
+        /* MESSAGES */
+
+        .messages-container .alert {
+            border-radius: 9px;
+            font-size: 12px;
+            padding: 12px 15px;
+        }
+
+        .alert-error {
+            background: rgba(255,107,120,0.1);
+            border: 1px solid rgba(255,107,120,0.25);
+            color: #ff9ca6;
+        }
+
+        .alert-success {
+            background: rgba(73,214,160,0.1);
+            border: 1px solid rgba(73,214,160,0.25);
+            color: var(--green);
+        }
+
+        .alert-info {
+            background: rgba(13,202,240,0.1);
+            border: 1px solid rgba(13,202,240,0.2);
+            color: #8de4f4;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #71878e;
+            font-size: 11px;
+            padding: 25px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        @media(max-width: 768px) {
+            .topbar {
+                padding: 15px 20px;
+            }
+
+            .main-container {
+                padding: 25px 18px;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .custom-card {
+                padding: 19px;
+            }
+
+            .filter-form {
+                width: 100%;
+            }
+
+            .filter-form .form-select {
+                flex: 1;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .admin-label {
+                display: none;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .btn-back {
+                width: 100%;
+                text-align: center;
+            }
+
+            .filter-form {
+                flex-direction: column;
+            }
+
+            .filter-form .form-select,
+            .filter-form button,
+            .filter-form a {
+                width: 100%;
+            }
+
+            .feedback-meta {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-globe-americas"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">
+                Earth<span>Scape</span>
+            </div>
+
+            <div class="header-subtitle">
+                Climate Intelligence System
+            </div>
+        </div>
+
+    </div>
+
+    <div class="admin-label">
+        <i class="bi bi-shield-lock-fill me-1"></i>
+        ADMIN MANAGEMENT PANEL
+    </div>
+
+</header>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="container-fluid main-container">
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <div>
+            <h2 class="page-title">
+                <i class="bi bi-chat-square-text-fill me-2"
+                   style="color: var(--green);"></i>
+                Feedback Management
+            </h2>
+
+            <p class="page-description">
+                Review, monitor and manage feedback submitted by users.
+            </p>
+        </div>
+
+        {% if request.user.is_superuser %}
+
+            <a href="{% url 'admin_dashboard' %}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'dashboard' %}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- DJANGO MESSAGES -->
+
+    {% if messages %}
+
+        <div class="messages-container mb-4">
+
+            {% for message in messages %}
+
+                <div class="alert
+                    {% if message.tags == 'error' %}
+                        alert-error
+                    {% elif message.tags == 'success' %}
+                        alert-success
+                    {% else %}
+                        alert-info
+                    {% endif %}
+                ">
+
+                    <i class="bi bi-info-circle me-2"></i>
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- TOTAL FEEDBACK SUMMARY -->
+
+    <div class="summary-card">
+
+        <div>
+            <div class="summary-label">
+                Total Submitted Feedback
+            </div>
+
+            <div class="summary-value">
+                {{ total_feedback }}
+            </div>
+
+            <small style="color: var(--muted); font-size: 11px;">
+                All user submissions
+            </small>
+        </div>
+
+        <div class="summary-icon">
+            <i class="bi bi-chat-left-dots-fill"></i>
+        </div>
+
+    </div>
+
+
+    <!-- FEEDBACK CONTENT -->
+
+    <div class="custom-card">
+
+        <div class="section-heading">
+
+            <div class="section-title">
+
+                <div class="section-icon">
+                    <i class="bi bi-inbox-fill"></i>
+                </div>
+
+                <div>
+                    <h4>All User Feedback</h4>
+                    <p>Browse and manage submitted feedback</p>
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORY FILTER -->
+
+            <form method="GET" class="filter-form">
+
+                <select name="category" class="form-select">
+
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category }}"
+                            {% if selected_category == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit" class="btn-filter">
+                    <i class="bi bi-funnel-fill me-1"></i>
+                    Filter
+                </button>
+
+                <a href="{% url 'manage_feedback' %}" class="btn-reset">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Reset
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- FEEDBACK LIST -->
+
+        {% for feedback in feedback_list %}
+
+            <div class="feedback-card">
+
+                <!-- USER INFORMATION -->
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div class="feedback-user">
+
+                        <div class="user-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="feedback-name">
+                                {{ feedback.name }}
+                            </h5>
+
+                            <div class="feedback-email">
+                                <i class="bi bi-envelope me-1"></i>
+                                {{ feedback.email }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <span class="category-badge">
+                        <i class="bi bi-tag-fill me-1"></i>
+                        {{ feedback.category }}
+                    </span>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+
+                <div class="feedback-message">
+                    {{ feedback.message }}
+                </div>
+
+
+                <!-- DATE AND DELETE -->
+
+                <div class="feedback-meta">
+
+                    <small class="submitted-date">
+                        <i class="bi bi-clock me-2"></i>
+                        Submitted:
+                        {{ feedback.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+
+                    <form method="POST"
+                          action="{% url 'delete_feedback' feedback_id=feedback.id %}"
+                          onsubmit="return confirm('Are you sure you want to delete this feedback?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn-delete">
+                            <i class="bi bi-trash3 me-1"></i>
+                            Delete Feedback
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-chat-square-dots"></i>
+
+                <h5>No Feedback Found</h5>
+
+                <p>
+                    No feedback has been submitted yet
+                    or no feedback matches your selected category.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <div class="mt-4">
+
+        {% if request.user.is_superuser %}
+
+            <a href="{% url 'admin_dashboard' %}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'dashboard' %}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+    © 2026 EarthScape Climate Agency. All rights reserved.
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,650 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EarthScape | Feedback & Support</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #09141c;
+            --sidebar: #101e27;
+            --panel: #142630;
+            --panel-light: #192f3a;
+            --border: #29414b;
+            --green: #49d6a0;
+            --text: #edf5f4;
+            --muted: #91a6ad;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* HEADER */
+
+        .topbar {
+            background: rgba(16,30,39,.97);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(73,214,160,.12);
+            border: 1px solid rgba(73,214,160,.25);
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green);
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .brand-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+            letter-spacing: .5px;
+        }
+
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: .25s;
+        }
+
+        .btn-header:hover {
+            background: var(--green);
+            color: #09251d;
+            border-color: var(--green);
+            transform: translateY(-2px);
+        }
+
+        /* MAIN */
+
+        .main-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 38px 25px;
+        }
+
+        .breadcrumb-text {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .breadcrumb-text span {
+            color: var(--green);
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h2 {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 9px;
+            letter-spacing: -.7px;
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        /* CONTENT LAYOUT */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 0.85fr 1.4fr;
+            gap: 23px;
+            align-items: stretch;
+        }
+
+        .info-panel {
+            background: linear-gradient(145deg,#153b37,#142b32);
+            border: 1px solid rgba(73,214,160,.2);
+            border-radius: 16px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-panel::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border: 1px solid rgba(73,214,160,.10);
+            border-radius: 50%;
+            right: -75px;
+            bottom: -75px;
+        }
+
+        .info-main-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(73,214,160,.14);
+            border: 1px solid rgba(73,214,160,.25);
+            color: var(--green);
+            border-radius: 15px;
+            font-size: 27px;
+            margin-bottom: 25px;
+        }
+
+        .info-panel h3 {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .info-panel h3 span {
+            color: var(--green);
+        }
+
+        .info-panel > p {
+            color: #a7bbb9;
+            font-size: 11px;
+            line-height: 1.9;
+            margin-bottom: 28px;
+        }
+
+        .info-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 9px;
+            background: rgba(73,214,160,.12);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-feature h6 {
+            font-size: 11px;
+            font-weight: 700;
+            margin: 2px 0 5px;
+        }
+
+        .info-feature p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .form-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.13);
+        }
+
+        .form-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-heading-icon {
+            width: 43px;
+            height: 43px;
+            background: rgba(73,214,160,.12);
+            color: var(--green);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .form-heading h5 {
+            font-size: 15px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .form-heading p {
+            font-size: 10px;
+            color: var(--muted);
+            margin: 5px 0 0;
+        }
+
+        /* FORM */
+
+        .form-label {
+            color: #cbdcdb;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--panel-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 11px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: var(--panel-light);
+            color: var(--text);
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(73,214,160,.09);
+        }
+
+        .form-control::placeholder {
+            color: #71868e;
+        }
+
+        .form-select option {
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--green);
+            color: #09251d;
+            border: 1px solid var(--green);
+            border-radius: 9px;
+            padding: 13px 18px;
+            font-size: 12px;
+            font-weight: 800;
+            transition: .25s;
+        }
+
+        .btn-submit:hover {
+            background: #63e6b4;
+            color: #09251d;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            border-radius: 9px;
+            font-size: 11px;
+            padding: 13px 15px;
+        }
+
+        .alert-success {
+            background: rgba(73,214,160,.12);
+            color: #72e8b7;
+            border: 1px solid rgba(73,214,160,.3);
+        }
+
+        .alert-danger {
+            background: rgba(220,80,80,.12);
+            color: #ff9999;
+            border: 1px solid rgba(220,80,80,.3);
+        }
+
+        .privacy-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 15px;
+        }
+
+        .privacy-note i {
+            color: var(--green);
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #71878e;
+            font-size: 10px;
+            padding: 24px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width:850px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-panel {
+                padding: 25px;
+            }
+
+            .main-container {
+                padding: 28px 18px;
+            }
+        }
+
+        @media(max-width:480px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 14px 18px;
+            }
+
+            .btn-header {
+                width: 100%;
+            }
+
+            .main-container {
+                padding: 24px 14px;
+            }
+
+            .page-heading h2 {
+                font-size: 23px;
+            }
+
+            .form-panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<nav class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-globe-americas"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">
+                Earth<span>Scape</span>
+            </div>
+
+            <div class="brand-subtitle">
+                CLIMATE INTELLIGENCE SYSTEM
+            </div>
+        </div>
+
+    </div>
+
+    {% if request.user.is_superuser %}
+        <a href="{% url 'admin_dashboard' %}" class="btn-header">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    {% else %}
+        <a href="{% url 'dashboard' %}" class="btn-header">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    {% endif %}
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main class="main-container">
+
+    <div class="breadcrumb-text">
+        EarthScape
+        <i class="bi bi-chevron-right mx-1"></i>
+        <span>Feedback & Support</span>
+    </div>
+
+    <div class="page-heading">
+        <h2>
+            <i class="bi bi-chat-square-heart-fill me-2" style="color:var(--green);"></i>
+            Feedback & Support
+        </h2>
+
+        <p>
+            Your feedback helps us improve our climate intelligence platform.
+            Share your suggestions, report issues or tell us about your experience.
+        </p>
+    </div>
+
+    <div class="content-grid">
+
+        <!-- LEFT INFORMATION PANEL -->
+
+        <div class="info-panel">
+
+            <div class="info-main-icon">
+                <i class="bi bi-chat-dots-fill"></i>
+            </div>
+
+            <h3>
+                Your Voice.<br>
+                Our <span>Improvement.</span>
+            </h3>
+
+            <p>
+                We value your experience with EarthScape. Your feedback helps
+                us make our climate monitoring and analytics system better.
+            </p>
+
+            <div class="info-feature">
+                <div class="feature-icon">
+                    <i class="bi bi-lightbulb"></i>
+                </div>
+
+                <div>
+                    <h6>Share Suggestions</h6>
+                    <p>Help us discover new ideas and useful improvements.</p>
+                </div>
+            </div>
+
+            <div class="info-feature">
+                <div class="feature-icon">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+
+                <div>
+                    <h6>Report Technical Issues</h6>
+                    <p>Tell us if you experience any problem using the platform.</p>
+                </div>
+            </div>
+
+            <div class="info-feature">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div>
+                    <h6>Help Us Improve</h6>
+                    <p>Your feedback supports a more reliable user experience.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT FEEDBACK FORM -->
+
+        <div class="form-panel">
+
+            <div class="form-heading">
+
+                <div class="form-heading-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+
+                <div>
+                    <h5>Submit Your Feedback</h5>
+                    <p>Fill in the details below to send us your message.</p>
+                </div>
+
+            </div>
+
+            {% if success %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ success }}
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-person me-1"></i>
+                        Full Name
+                    </label>
+
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           placeholder="Enter your full name"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-envelope me-1"></i>
+                        Email Address
+                    </label>
+
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="Enter your email address"
+                           maxlength="254"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-tag me-1"></i>
+                        Feedback Category
+                    </label>
+
+                    <select name="category" class="form-select" required>
+                        <option value="">Select Category</option>
+                        <option value="Suggestion">Suggestion</option>
+                        <option value="Complaint">Complaint</option>
+                        <option value="Technical Issue">Technical Issue</option>
+                        <option value="General Feedback">General Feedback</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="bi bi-chat-left-text me-1"></i>
+                        Your Message
+                    </label>
+
+                    <textarea name="message"
+                              class="form-control"
+                              rows="5"
+                              maxlength="2000"
+                              placeholder="Write your feedback here..."
+                              required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-send-fill me-2"></i>
+                    Submit Feedback
+                </button>
+
+                <div class="privacy-note">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    Your message will be submitted securely.
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        © 2026 EarthScape Climate Agency. All rights reserved.
+    </footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

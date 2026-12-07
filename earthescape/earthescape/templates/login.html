@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarthScape | Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f0e8;
+            color: #1a2e1a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* PAGE LAYOUT */
+        .page-wrap {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            background: #1e4a1e;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 70px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(168,224,144,0.08), transparent 70%);
+            top: -100px; right: -100px;
+            pointer-events: none;
+        }
+
+        /* topo rings */
+        .left-panel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(ellipse 300px 200px at 80% 70%, transparent 60%, rgba(168,224,144,0.04) 61%, transparent 62%),
+                radial-gradient(ellipse 420px 280px at 80% 70%, transparent 60%, rgba(168,224,144,0.04) 61%, transparent 62%),
+                radial-gradient(ellipse 540px 360px at 80% 70%, transparent 60%, rgba(168,224,144,0.03) 61%, transparent 62%);
+            pointer-events: none;
+        }
+
+        .left-eyebrow {
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: #7aaa7a; margin-bottom: 24px;
+            position: relative; z-index: 1;
+        }
+
+        .left-panel h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(44px, 4vw, 68px);
+            font-weight: 400;
+            line-height: 1.0;
+            letter-spacing: -2px;
+            color: #e8f5e0;
+            margin-bottom: 24px;
+            position: relative; z-index: 1;
+        }
+
+        .left-panel h1 em { font-style: italic; color: #a8e090; }
+
+        .left-panel p {
+            font-size: 16px; color: #7aaa7a;
+            line-height: 1.8; max-width: 380px;
+            position: relative; z-index: 1;
+        }
+
+        .left-features {
+            margin-top: 48px;
+            display: flex; flex-direction: column; gap: 18px;
+            position: relative; z-index: 1;
+        }
+
+        .left-feat {
+            display: flex; align-items: center; gap: 14px;
+            font-size: 14px; color: #9aba9a;
+        }
+
+        .left-feat-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #a8e090; flex-shrink: 0;
+        }
+
+        .left-footer {
+            margin-top: auto; padding-top: 48px;
+            font-size: 12px; color: #4a7a4a;
+            position: relative; z-index: 1;
+        }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 70px 80px;
+            background: #f4f0e8;
+        }
+
+        .form-box { width: 100%; max-width: 420px; }
+
+        .form-eyebrow {
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: #3a7a3a; margin-bottom: 16px;
+        }
+
+        .form-box h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(48px, 5vw, 72px);
+            font-weight: 400;
+            letter-spacing: -2px;
+            color: #1a3a1a;
+            margin-bottom: 8px;
+            line-height: 1.0;
+        }
+
+        .form-box h2 em { font-style: italic; color: #2d6a2d; }
+
+        .form-box .form-sub {
+            font-size: 17px; color: #6a8a6a;
+            margin-bottom: 40px; line-height: 1.6;
+        }
+
+        /* messages */
+        .msg { padding: 13px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; }
+        .msg-error { background: rgba(180,40,40,0.08); border: 1px solid rgba(180,40,40,0.2); color: #a03030; }
+        .msg-success { background: rgba(45,106,45,0.08); border: 1px solid rgba(45,106,45,0.2); color: #2d6a2d; }
+
+        /* inputs */
+        .field { margin-bottom: 20px; }
+
+        .field label {
+            display: block;
+            font-size: 14px; font-weight: 600;
+            color: #3a5a3a; letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 16px 20px;
+            background: #fff;
+            border: 1.5px solid #d4ccb8;
+            border-radius: 12px;
+            font-size: 16px; color: #1a3a1a;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .field input::placeholder { color: #a0aa98; }
+
+        .field input:focus {
+            border-color: #2d6a2d;
+            box-shadow: 0 0 0 3px rgba(45,106,45,0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: #1e4a1e;
+            color: #e8f5e0;
+            border: none; border-radius: 50px;
+            font-size: 18px; font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: .25s;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            background: #2d6a2d;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(30,74,30,0.2);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 15px; color: #6a8a6a;
+        }
+
+        .form-footer a {
+            color: #2d6a2d; font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:900px){
+            .page-wrap { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 110px 32px 60px; }
+        }
+
+        @media(max-width:480px){
+            .right-panel { padding: 100px 20px 50px; }
+            .form-box h2 { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+    <!-- LEFT -->
+    <div class="left-panel">
+        <div class="left-eyebrow">Climate Intelligence Platform</div>
+        <h1>Welcome<br>back to<br><em>EarthScape.</em></h1>
+        <p>Monitor environmental conditions, analyze climate patterns, and act on intelligent insights.</p>
+        <div class="left-features">
+            <div class="left-feat"><span class="left-feat-dot"></span> Real-time climate data monitoring</div>
+            <div class="left-feat"><span class="left-feat-dot"></span> ML-powered temperature forecasting</div>
+            <div class="left-feat"><span class="left-feat-dot"></span> Automatic anomaly detection & alerts</div>
+            <div class="left-feat"><span class="left-feat-dot"></span> Role-based secure access control</div>
+        </div>
+        <div class="left-footer">© 2026 EarthScape Climate Intelligence</div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+        <div class="form-box">
+            <div class="form-eyebrow">Secure Access</div>
+            <h2>Sign <em>in.</em></h2>
+            <p class="form-sub">Enter your credentials to access the dashboard.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter your username" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" name="password" id="pwd" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-submit">Sign In →</button>
+            </form>
+
+            <div class="form-footer">
+                Don't have an account? <a href="/accounts/register/">Request Access</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

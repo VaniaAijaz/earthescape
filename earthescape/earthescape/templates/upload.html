@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EarthScape | Upload Climate Data</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b141b;
+            --sidebar: #101e27;
+            --panel: #14242e;
+            --panel-light: #192d38;
+            --border: #263b46;
+            --green: #49d6a0;
+            --text: #edf5f4;
+            --muted: #91a6ad;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* HEADER */
+
+        .topbar {
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            padding: 17px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            background: rgba(73, 214, 160, 0.12);
+            border: 1px solid rgba(73, 214, 160, 0.2);
+            color: var(--green);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .btn-dashboard {
+            color: var(--text);
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-dashboard:hover {
+            background: var(--green);
+            color: #09251d;
+            border-color: var(--green);
+        }
+
+        /* MAIN */
+
+        .main-container {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* UPLOAD CARD */
+
+        .upload-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 35px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .upload-intro {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .upload-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(73, 214, 160, 0.12);
+            border: 1px solid rgba(73, 214, 160, 0.22);
+            border-radius: 20px;
+            color: var(--green);
+            font-size: 35px;
+        }
+
+        .upload-intro h3 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .upload-intro p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        /* FORM */
+
+        .form-label {
+            color: #dce8e7;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .form-control {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .form-control:focus {
+            background: var(--panel-light);
+            color: var(--text);
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(73, 214, 160, 0.09);
+        }
+
+        .form-control::file-selector-button {
+            background: #263e48;
+            color: var(--text);
+            border: none;
+            border-radius: 6px;
+            padding: 7px 12px;
+            margin-right: 12px;
+            font-size: 11px;
+        }
+
+        .form-control::file-selector-button:hover {
+            background: var(--green);
+            color: #09251d;
+        }
+
+        /* CSV INFO */
+
+        .csv-info {
+            background: rgba(73, 214, 160, 0.06);
+            border: 1px solid rgba(73, 214, 160, 0.2);
+            border-radius: 11px;
+            padding: 17px;
+            margin-top: 23px;
+        }
+
+        .csv-info-heading {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .csv-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .csv-column {
+            background: var(--panel-light);
+            color: #c5d8d7;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 11px;
+            font-size: 11px;
+            font-family: monospace;
+        }
+
+        /* UPLOAD BUTTON */
+
+        .btn-upload {
+            background: var(--green);
+            color: #09251d;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 25px;
+            transition: 0.3s;
+        }
+
+        .btn-upload:hover {
+            background: #63e6b4;
+            color: #09251d;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(73, 214, 160, 0.15);
+        }
+
+        /* MESSAGES */
+
+        .messages-container .alert {
+            font-size: 12px;
+            border-radius: 9px;
+            padding: 12px 15px;
+        }
+
+        .alert-error {
+            background: rgba(255, 107, 120, 0.1);
+            border: 1px solid rgba(255, 107, 120, 0.25);
+            color: #ff9ca6;
+        }
+
+        .alert-success {
+            background: rgba(73, 214, 160, 0.1);
+            border: 1px solid rgba(73, 214, 160, 0.25);
+            color: var(--green);
+        }
+
+        .alert-info {
+            background: rgba(13, 202, 240, 0.1);
+            border: 1px solid rgba(13, 202, 240, 0.2);
+            color: #8de4f4;
+        }
+
+        /* VALIDATION REPORT */
+
+        .report-section {
+            border-top: 1px solid var(--border);
+            margin-top: 35px;
+            padding-top: 30px;
+        }
+
+        .report-heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .report-heading h4 {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .report-heading p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .report-card {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            transition: 0.3s;
+        }
+
+        .report-card:hover {
+            border-color: rgba(73, 214, 160, 0.45);
+            transform: translateY(-3px);
+        }
+
+        .report-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .report-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .report-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .report-number {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .report-blue .report-icon {
+            color: #68a9ff;
+            background: rgba(104, 169, 255, 0.12);
+        }
+
+        .report-blue .report-number {
+            color: #68a9ff;
+        }
+
+        .report-green .report-icon {
+            color: var(--green);
+            background: rgba(73, 214, 160, 0.12);
+        }
+
+        .report-green .report-number {
+            color: var(--green);
+        }
+
+        .report-red .report-icon {
+            color: #ff7985;
+            background: rgba(255, 107, 120, 0.12);
+        }
+
+        .report-red .report-number {
+            color: #ff7985;
+        }
+
+        .report-yellow .report-icon {
+            color: #f6c85f;
+            background: rgba(246, 200, 95, 0.12);
+        }
+
+        .report-yellow .report-number {
+            color: #f6c85f;
+        }
+
+        .report-gray .report-icon {
+            color: #aebfc4;
+            background: rgba(174, 191, 196, 0.12);
+        }
+
+        .report-gray .report-number {
+            color: #aebfc4;
+        }
+
+        .success-report {
+            background: rgba(73, 214, 160, 0.09);
+            border: 1px solid rgba(73, 214, 160, 0.25);
+            color: var(--green);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #71878e;
+            font-size: 11px;
+            padding: 25px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 14px 18px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .brand-subtitle {
+                font-size: 9px;
+            }
+
+            .btn-dashboard {
+                font-size: 10px;
+                padding: 9px 11px;
+            }
+
+            .main-container {
+                margin: 30px auto;
+            }
+
+            .upload-card {
+                padding: 23px 18px;
+            }
+
+            .page-heading h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-globe-americas"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">
+                Earth<span>Scape</span>
+            </div>
+
+            <div class="brand-subtitle">
+                Climate Intelligence System
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- CONDITIONAL DASHBOARD BUTTON -->
+
+    {% if request.user.is_superuser %}
+
+        <a href="{% url 'admin_dashboard' %}" class="btn-dashboard">
+            <i class="bi bi-grid-1x2-fill me-1"></i>
+            Dashboard
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'dashboard' %}" class="btn-dashboard">
+            <i class="bi bi-grid-1x2-fill me-1"></i>
+            Dashboard
+        </a>
+
+    {% endif %}
+
+</header>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="container main-container">
+
+    <div class="page-heading">
+
+        <h2>
+            <i class="bi bi-cloud-arrow-up-fill me-2"
+               style="color: var(--green);"></i>
+            Upload Climate Data
+        </h2>
+
+        <p>
+            Import, validate and store environmental datasets in EarthScape.
+        </p>
+
+    </div>
+
+
+    <div class="upload-card">
+
+        <!-- INTRO -->
+
+        <div class="upload-intro">
+
+            <div class="upload-icon">
+                <i class="bi bi-cloud-arrow-up"></i>
+            </div>
+
+            <h3>Upload Your Dataset</h3>
+
+            <p>
+                Select a CSV file to begin climate data validation and processing.
+            </p>
+
+        </div>
+
+
+        <!-- DJANGO MESSAGES -->
+
+
+
+
+        <!-- UPLOAD FORM -->
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    <i class="bi bi-file-earmark-spreadsheet me-2"
+                       style="color: var(--green);"></i>
+                    Select CSV File
+                </label>
+
+                <input type="file"
+                       name="climate_file"
+                       class="form-control"
+                       accept=".csv"
+                       required>
+
+            </div>
+
+
+            <!-- REQUIRED CSV COLUMNS -->
+
+            <div class="csv-info">
+
+                <div class="csv-info-heading">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Required CSV Columns
+                </div>
+
+                <div class="csv-columns">
+
+                    <span class="csv-column">date</span>
+                    <span class="csv-column">location</span>
+                    <span class="csv-column">temperature</span>
+                    <span class="csv-column">humidity</span>
+                    <span class="csv-column">co2</span>
+
+                </div>
+
+            </div>
+
+
+            <button type="submit" class="btn-upload">
+
+                <i class="bi bi-cloud-upload-fill me-2"></i>
+                Upload & Validate Dataset
+
+            </button>
+
+        </form>
+
+
+        <!-- VALIDATION REPORT -->
+
+        {% if validation_report %}
+
+            <div class="report-section">
+
+                <div class="report-heading">
+
+                    <h4>
+                        <i class="bi bi-clipboard-data-fill me-2"
+                           style="color: var(--green);"></i>
+                        Climate Data Quality Report
+                    </h4>
+
+                    <p>
+                        Dataset validation and processing results
+                    </p>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <!-- TOTAL RECORDS -->
+
+                    <div class="col-md-6">
+
+                        <div class="report-card report-blue">
+
+                            <div class="report-top">
+
+                                <span class="report-label">
+                                    Total Records
+                                </span>
+
+                                <span class="report-icon">
+                                    <i class="bi bi-database"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="report-number">
+                                {{ validation_report.total_records }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- VALID RECORDS -->
+
+                    <div class="col-md-6">
+
+                        <div class="report-card report-green">
+
+                            <div class="report-top">
+
+                                <span class="report-label">
+                                    Valid Records
+                                </span>
+
+                                <span class="report-icon">
+                                    <i class="bi bi-check-circle"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="report-number">
+                                {{ validation_report.valid_records }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INVALID RECORDS -->
+
+                    <div class="col-md-6">
+
+                        <div class="report-card report-red">
+
+                            <div class="report-top">
+
+                                <span class="report-label">
+                                    Invalid Records
+                                </span>
+
+                                <span class="report-icon">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="report-number">
+                                {{ validation_report.invalid_records }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DUPLICATE RECORDS -->
+
+                    <div class="col-md-6">
+
+                        <div class="report-card report-yellow">
+
+                            <div class="report-top">
+
+                                <span class="report-label">
+                                    Duplicate Records
+                                </span>
+
+                                <span class="report-icon">
+                                    <i class="bi bi-files"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="report-number">
+                                {{ validation_report.duplicate_records }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MISSING VALUES -->
+
+                    <div class="col-md-6">
+
+                        <div class="report-card report-red">
+
+                            <div class="report-top">
+
+                                <span class="report-label">
+                                    Missing Values
+                                </span>
+
+                                <span class="report-icon">
+                                    <i class="bi bi-database-exclamation"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="report-number">
+                                {{ validation_report.missing_values }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REJECTED RECORDS -->
+
+                    <div class="col-md-6">
+
+                        <div class="report-card report-gray">
+
+                            <div class="report-top">
+
+                                <span class="report-label">
+                                    Rejected Records
+                                </span>
+
+                                <span class="report-icon">
+                                    <i class="bi bi-x-octagon"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="report-number">
+                                {{ validation_report.rejected_records }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="success-report">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+
+                    <strong>Validation completed!</strong>
+
+                    Your valid climate records have been saved to MongoDB.
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    © 2026 EarthScape Climate Agency. All rights reserved.
+
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
