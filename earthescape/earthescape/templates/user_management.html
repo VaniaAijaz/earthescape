@@ -1,913 +1,237 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>EarthScape | User Management</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-          rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #0b141b;
-            --sidebar: #101e27;
-            --panel: #14242e;
-            --panel-light: #192d38;
-            --border: #263b46;
-            --green: #49d6a0;
-            --text: #edf5f4;
-            --muted: #91a6ad;
-            --red: #ff6b78;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f4f0e8; color: #1a2e1a; display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-        }
+        .sidebar { width: 280px; min-width: 280px; background: #1a3d1a; min-height: 100vh; display: flex; flex-direction: column; padding: 36px 22px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; overflow-y: auto; }
+        .sidebar-logo { margin-bottom: 44px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #5a8a5a; padding: 0 10px; margin: 28px 0 10px; }
+        .sidebar a { display: flex; align-items: center; gap: 14px; color: #9abf9a; text-decoration: none; padding: 14px 14px; border-radius: 10px; font-size: 20px; font-weight: 400; font-family: 'Instrument Serif', serif; letter-spacing: 0.3px; transition: .2s; margin-bottom: 3px; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.09); color: #e8f5e0; }
+        .sidebar a.active { color: #c8f090; background: rgba(200,240,144,0.1); }
+        .sidebar a svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.8; }
+        .sidebar-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-        }
+        .main { margin-left: 280px; flex: 1; padding: 48px 56px; min-width: 0; }
 
-        /* HEADER */
+        .topbar { margin-bottom: 40px; }
+        .topbar-title { font-family: 'Instrument Serif', serif; font-size: clamp(42px, 4vw, 64px); font-weight: 400; letter-spacing: -2px; color: #1a3a1a; line-height: 1.0; }
+        .topbar-title em { font-style: italic; color: #2d6a2d; }
+        .topbar-sub { font-size: 16px; color: #6a8a6a; margin-top: 8px; }
 
-        .topbar {
-            background: var(--sidebar);
-            border-bottom: 1px solid var(--border);
-            padding: 18px 35px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
+        /* GRID */
+        .um-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 28px; align-items: start; }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .brand-icon {
-            width: 43px;
-            height: 43px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(73, 214, 160, 0.12);
-            color: var(--green);
-            font-size: 22px;
-        }
-
-        .brand-name {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -0.7px;
-        }
-
-        .brand-name span {
-            color: var(--green);
-        }
-
-        .header-subtitle {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        .admin-label {
-            color: var(--green);
-            background: rgba(73, 214, 160, 0.1);
-            border: 1px solid rgba(73, 214, 160, 0.22);
-            padding: 9px 15px;
-            border-radius: 30px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        /* MAIN */
-
-        .main-container {
-            max-width: 1450px;
-            margin: 0 auto;
-            padding: 35px;
-        }
-
-        .page-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-
-        .page-title {
-            font-size: 27px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .page-description {
-            color: var(--muted);
-            font-size: 13px;
-            margin: 0;
-        }
-
-        .btn-back {
-            background: var(--panel-light);
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 11px 17px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: 0.3s;
-        }
-
-        .btn-back:hover {
-            background: var(--green);
-            color: #09251d;
-            border-color: var(--green);
-        }
-
-        /* STAT CARD */
-
-        .summary-card {
-            background: linear-gradient(135deg, #142d34, #14242e);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 22px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .summary-label {
-            color: var(--muted);
-            font-size: 12px;
-            margin-bottom: 9px;
-        }
-
-        .summary-value {
-            font-size: 29px;
-            font-weight: 800;
-            color: var(--green);
-        }
-
-        .summary-icon {
-            width: 53px;
-            height: 53px;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(73, 214, 160, 0.12);
-            color: var(--green);
-            font-size: 25px;
-        }
-
-        /* CARDS */
-
-        .custom-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 15px;
-            padding: 26px;
-            height: 100%;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-        }
-
-        .card-heading {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .card-heading-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 11px;
-            background: rgba(73, 214, 160, 0.12);
-            color: var(--green);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 19px;
-        }
-
-        .card-heading h4 {
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .card-heading p {
-            color: var(--muted);
-            font-size: 11px;
-            margin: 4px 0 0;
-        }
-
-        /* FORM */
-
-        .form-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #dce8e7;
-            margin-bottom: 9px;
-        }
-
-        .form-control {
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 12px 14px;
-            font-size: 12px;
-            border-radius: 9px;
-            transition: 0.3s;
-        }
-
-        .form-control:focus {
-            background: var(--panel-light);
-            color: var(--text);
-            border-color: var(--green);
-            box-shadow: 0 0 0 3px rgba(73, 214, 160, 0.09);
-        }
-
-        .form-control::placeholder {
-            color: #71868e;
-        }
-
-        .btn-create {
-            background: var(--green);
-            color: #09251d;
-            border: none;
-            padding: 12px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: 0.3s;
-        }
-
-        .btn-create:hover {
-            background: #63e6b4;
-            color: #09251d;
-            transform: translateY(-2px);
-        }
-
-        /* TABLE */
-
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        .table {
-            color: var(--text);
-            margin-bottom: 0;
-            min-width: 520px;
-        }
-
-        .table thead th {
-            background: var(--panel-light);
-            color: var(--muted);
-            border-bottom: 1px solid var(--border);
-            border-top: 1px solid var(--border);
-            padding: 14px 12px;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .table tbody td {
-            background: transparent;
-            color: #dce8e7;
-            border-color: var(--border);
-            padding: 15px 12px;
-            font-size: 11px;
-            vertical-align: middle;
-        }
-
-        .table tbody tr:hover td {
-            background: rgba(73, 214, 160, 0.035);
-        }
-
-        .username-cell {
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .status-active {
-            background: rgba(73, 214, 160, 0.12);
-            color: var(--green);
-        }
-
-        .status-inactive {
-            background: rgba(255, 107, 120, 0.12);
-            color: var(--red);
-        }
-
-        .action-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-        }
-
-        .btn-action {
-            border: none;
-            border-radius: 7px;
-            padding: 7px 10px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .btn-deactivate {
-            background: rgba(255, 107, 120, 0.13);
-            color: var(--red);
-        }
-
-        .btn-deactivate:hover {
-            background: var(--red);
-            color: #fff;
-        }
-
-        .btn-activate {
-            background: rgba(73, 214, 160, 0.13);
-            color: var(--green);
-        }
-
-        .btn-activate:hover {
-            background: var(--green);
-            color: #09251d;
-        }
-
-        .btn-delete {
-            background: #293b45;
-            color: #dce8e7;
-        }
-
-        .btn-delete:hover {
-            background: #dc3545;
-            color: white;
-        }
-
-        .table-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--border);
-            padding-top: 17px;
-            margin-top: 15px;
-            color: var(--muted);
-            font-size: 11px;
-        }
+        /* CARD */
+        .card { background: #fff; border: 1px solid #e0dcd0; border-radius: 20px; padding: 36px; }
+        .card-title { font-family: 'Instrument Serif', serif; font-size: 30px; font-weight: 400; letter-spacing: -0.5px; color: #1a3a1a; margin-bottom: 8px; }
+        .card-title em { font-style: italic; color: #2d6a2d; }
+        .card-sub { font-size: 15px; color: #6a8a6a; margin-bottom: 32px; line-height: 1.6; }
 
         /* MESSAGES */
+        .msg { padding: 14px 18px; border-radius: 12px; font-size: 15px; margin-bottom: 24px; }
+        .msg-error { background: rgba(180,40,40,0.08); border: 1px solid rgba(180,40,40,0.2); color: #a03030; }
+        .msg-success { background: rgba(45,106,45,0.08); border: 1px solid rgba(45,106,45,0.2); color: #2d6a2d; }
 
-        .messages-container .alert {
-            border-radius: 9px;
-            font-size: 12px;
-            padding: 12px 15px;
-        }
+        /* FORM */
+        .field { margin-bottom: 20px; }
+        .field label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6a8a6a; margin-bottom: 9px; }
+        .field input { width: 100%; padding: 15px 18px; background: #fafaf6; border: 1.5px solid #d4ccb8; border-radius: 12px; font-size: 16px; color: #1a3a1a; font-family: 'Inter', sans-serif; outline: none; transition: border-color .2s; }
+        .field input::placeholder { color: #a0aa98; }
+        .field input:focus { border-color: #2d6a2d; box-shadow: 0 0 0 3px rgba(45,106,45,0.08); }
+        .btn-create { width: 100%; padding: 16px; background: #1e4a1e; color: #e8f5e0; border: none; border-radius: 50px; font-size: 16px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: .25s; margin-top: 4px; }
+        .btn-create:hover { background: #2d6a2d; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(30,74,30,0.2); }
 
-        .alert-error {
-            background: rgba(255, 107, 120, 0.1);
-            border: 1px solid rgba(255, 107, 120, 0.25);
-            color: #ff9ca6;
-        }
+        /* ANALYST TABLE */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th { padding: 15px 20px; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a9a8a; background: #fafaf6; border-bottom: 1px solid #e0dcd0; white-space: nowrap; }
+        tbody tr { border-bottom: 1px solid #f0ece4; transition: background .15s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #fafaf6; }
+        tbody td { padding: 18px 20px; font-size: 16px; color: #2a3a2a; vertical-align: middle; }
+        .td-name { font-weight: 700; color: #1a3a1a; font-size: 17px; }
 
-        .alert-success {
-            background: rgba(73, 214, 160, 0.1);
-            border: 1px solid rgba(73, 214, 160, 0.25);
-            color: var(--green);
-        }
+        /* STATUS BADGE */
+        .status-badge { display: inline-block; padding: 5px 14px; border-radius: 50px; font-size: 13px; font-weight: 700; }
+        .status-active { background: rgba(45,106,45,0.1); color: #2d6a2d; }
+        .status-inactive { background: rgba(192,48,32,0.1); color: #c03020; }
 
-        .alert-info {
-            background: rgba(13, 202, 240, 0.1);
-            border: 1px solid rgba(13, 202, 240, 0.2);
-            color: #8de4f4;
-        }
+        /* ACTION BUTTONS */
+        .action-btns { display: flex; gap: 8px; }
+        .btn-toggle { padding: 8px 18px; border-radius: 50px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; border: 1.5px solid; transition: .2s; }
+        .btn-activate { color: #2d6a2d; border-color: rgba(45,106,45,0.3); background: transparent; }
+        .btn-activate:hover { background: rgba(45,106,45,0.08); }
+        .btn-deactivate { color: #b87a10; border-color: rgba(184,122,16,0.3); background: transparent; }
+        .btn-deactivate:hover { background: rgba(184,122,16,0.08); }
+        .btn-del { padding: 8px 18px; border-radius: 50px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; border: 1.5px solid rgba(192,48,32,0.3); background: transparent; color: #c03030; transition: .2s; }
+        .btn-del:hover { background: rgba(192,48,32,0.08); }
 
-        /* FOOTER */
+        /* EMPTY */
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-title { font-family: 'Instrument Serif', serif; font-size: 28px; color: #6a8a6a; margin-bottom: 10px; }
+        .empty-sub { font-size: 15px; color: #9aaa9a; }
 
-        .footer {
-            text-align: center;
-            color: #71878e;
-            font-size: 11px;
-            padding: 25px;
-            border-top: 1px solid var(--border);
-            margin-top: 40px;
-        }
+        /* MOBILE */
+        .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3d1a; padding: 14px 20px; align-items: center; justify-content: space-between; }
+        .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px; }
+        .hamburger span { display: block; width: 22px; height: 2px; background: #a8e090; border-radius: 2px; }
+        .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 49; }
 
-        @media (max-width: 768px) {
-            .topbar {
-                padding: 15px 20px;
-            }
-
-            .main-container {
-                padding: 25px 18px;
-            }
-
-            .page-title {
-                font-size: 23px;
-            }
-
-            .custom-card {
-                padding: 20px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .admin-label {
-                display: none;
-            }
-
-            .page-heading {
-                align-items: flex-start;
-            }
-
-            .btn-back {
-                width: 100%;
-                text-align: center;
-            }
-/* Consistent dark input autofill */
-.form-control:-webkit-autofill,
-.form-control:-webkit-autofill:hover,
-.form-control:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--text);
-    -webkit-box-shadow: 0 0 0 1000px var(--panel-light) inset;
-    transition: background-color 5000s ease-in-out 0s;
-}
-
-/* Better action button alignment */
-.action-buttons form {
-    margin: 0;
-}
-
-/* Responsive table */
-.table-responsive {
-    scrollbar-width: thin;
-    scrollbar-color: var(--green) var(--panel);
-}
-
-.table-responsive::-webkit-scrollbar {
-    height: 6px;
-}
-
-.table-responsive::-webkit-scrollbar-thumb {
-    background: var(--green);
-    border-radius: 10px;
-}
-        }
+        @media(max-width:1100px){ .um-grid { grid-template-columns: 1fr; } }
+        @media(max-width:1024px){ .sidebar { transform: translateX(-100%); transition: transform .3s; } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; padding: 90px 24px 40px; } .mobile-bar { display: flex; } .mobile-overlay.open { display: block; } }
+        @media(max-width:576px){ .main { padding: 80px 16px 32px; } .card { padding: 24px 18px; } tbody td { padding: 14px 14px; font-size: 14px; } }
     </style>
 </head>
-
 <body>
 
-<!-- HEADER -->
+<div class="mobile-bar">
+    <a href="/admin/" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+        <svg width="32" height="32" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+        <span style="font-family:'Instrument Serif',serif;font-size:17px;color:#e8f5e0;">EARTH<em style="font-style:italic;color:#a8e090;">Scape</em></span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+</div>
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-<header class="topbar">
-
-    <div class="brand">
-
-        <div class="brand-icon">
-            <i class="bi bi-globe-americas"></i>
-        </div>
-
-        <div>
-            <div class="brand-name">
-                Earth<span>Scape</span>
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <a href="/admin/" style="text-decoration:none; display:flex; align-items:center; gap:11px;">
+            <svg width="38" height="38" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M5 15 Q21 18 37 15" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M5 27 Q21 24 37 27" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+            <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.2;">
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;color:#e8f5e0;letter-spacing:1px;">EARTH</span>
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;font-style:italic;color:#a8e090;letter-spacing:0.5px;margin-top:-1px;">Scape</span>
             </div>
+        </a>
+    </div>
 
-            <div class="header-subtitle">
-                Climate Intelligence System
-            </div>
+    <div class="nav-label">Administration</div>
+    <a href="/admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Dashboard</a>
+    <a href="/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Analyst Dashboard</a>
+    <a href="{% url 'user_management' %}" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>User Management</a>
+
+    <div class="nav-label">Climate</div>
+    <a href="/upload/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Data</a>
+    <a href="/upload/records/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Climate Records</a>
+    <a href="/dashboard/analytics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Data Analytics</a>
+    <a href="/dashboard/prediction/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/></svg>Predictions</a>
+
+    <div class="nav-label">System</div>
+    <a href="/dashboard/alerts/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Alerts</a>
+    <a href="/dashboard/manage-feedback/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Manage Feedback</a>
+
+    <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(168,224,144,0.15);border:1.5px solid rgba(168,224,144,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8e090" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div style="min-width:0;"><div style="font-size:16px;color:#e8f5e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:serif;">{{ request.user.username }}</div><div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:2px;">{% if request.user.is_superuser %}Admin{% else %}Analyst{% endif %}</div></div>
         </div>
-
+        <a href="{% url 'logout' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
     </div>
+</aside>
 
-    <div class="admin-label">
-        <i class="bi bi-shield-lock-fill me-1"></i>
-        ADMIN MANAGEMENT PANEL
+<main class="main">
+
+    <div class="topbar">
+        <div class="topbar-title">User <em>Management</em></div>
+        <div class="topbar-sub">Create, activate, deactivate and delete analyst accounts</div>
     </div>
-
-</header>
-
-
-<!-- MAIN CONTENT -->
-
-<main class="container-fluid main-container">
-
-    <!-- PAGE HEADING -->
-
-    <div class="page-heading">
-
-        <div>
-            <h2 class="page-title">
-                <i class="bi bi-people-fill me-2"
-                   style="color: var(--green);"></i>
-                User Management
-            </h2>
-
-            <p class="page-description">
-                Create, monitor and manage Analyst accounts.
-            </p>
-        </div>
-
-        <!-- CONDITIONAL BACK BUTTON -->
-
-        {% if request.user.is_superuser %}
-
-            <a href="{% url 'admin_dashboard' %}" class="btn-back">
-                <i class="bi bi-arrow-left me-2"></i>
-                Back to Dashboard
-            </a>
-
-        {% else %}
-
-            <a href="{% url 'dashboard' %}" class="btn-back">
-                <i class="bi bi-arrow-left me-2"></i>
-                Back to Dashboard
-            </a>
-
-        {% endif %}
-
-    </div>
-
-
-    <!-- DJANGO MESSAGES -->
 
     {% if messages %}
-
-        <div class="messages-container mb-4">
-
-            {% for message in messages %}
-
-                <div class="alert
-                    {% if message.tags == 'error' %}
-                        alert-error
-                    {% elif message.tags == 'success' %}
-                        alert-success
-                    {% else %}
-                        alert-info
-                    {% endif %}
-                ">
-
-                    <i class="bi bi-info-circle me-2"></i>
-                    {{ message }}
-
-                </div>
-
-            {% endfor %}
-
-        </div>
-
+        {% for message in messages %}
+            <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">{{ message }}</div>
+        {% endfor %}
     {% endif %}
 
+    <div class="um-grid">
 
-    <!-- ANALYST SUMMARY -->
-
-    <div class="row mb-4">
-
-        <div class="col-md-5 col-lg-4">
-
-            <div class="summary-card">
-
-                <div>
-                    <div class="summary-label">
-                        Total Registered Analysts
-                    </div>
-
-                    <div class="summary-value">
-                        {{ analysts|length }}
-                    </div>
+        <!-- CREATE FORM -->
+        <div class="card">
+            <div class="card-title">Create <em>Analyst</em></div>
+            <div class="card-sub">Add a new analyst account to the system.</div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="e.g. analyst_one" required>
                 </div>
-
-                <div class="summary-icon">
-                    <i class="bi bi-people"></i>
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="analyst@example.com" required>
                 </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn-create">Create Account →</button>
+            </form>
+        </div>
 
+        <!-- ANALYSTS TABLE -->
+        <div class="card">
+            <div class="card-title">Analyst <em>Accounts</em></div>
+            <div class="card-sub" style="margin-bottom:24px;">Manage all registered analyst users.</div>
+
+            {% if analysts %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analyst in analysts %}
+                        <tr>
+                            <td class="td-name">{{ analyst.username }}</td>
+                            <td>
+                                <span class="status-badge {% if analyst.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                    {% if analyst.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <form method="POST" action="{% url 'toggle_analyst_status' analyst.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-toggle {% if analyst.is_active %}btn-deactivate{% else %}btn-activate{% endif %}">
+                                            {% if analyst.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{% url 'delete_analyst' analyst.id %}" onsubmit="return confirm('Delete {{ analyst.username }}?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-del">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-title">No analysts yet</div>
+                <div class="empty-sub">Create the first analyst account using the form.</div>
+            </div>
+            {% endif %}
         </div>
 
     </div>
-
-
-    <div class="row g-4">
-
-        <!-- CREATE ANALYST FORM -->
-
-        <div class="col-lg-4">
-
-            <div class="custom-card">
-
-                <div class="card-heading">
-
-                    <div class="card-heading-icon">
-                        <i class="bi bi-person-plus-fill"></i>
-                    </div>
-
-                    <div>
-                        <h4>Create New Analyst</h4>
-                        <p>Add a new Analyst account</p>
-                    </div>
-
-                </div>
-
-
-                <form method="POST">
-
-                    {% csrf_token %}
-
-                    <div class="mb-4">
-
-                        <label class="form-label">
-                            Username
-                        </label>
-
-                        <input
-                            type="text"
-                            name="username"
-                            class="form-control"
-                            placeholder="Enter username"
-                            autocomplete="username"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="mb-4">
-
-                        <label class="form-label">
-                            Email Address
-                        </label>
-
-                        <input
-                            type="email"
-                            name="email"
-                            class="form-control"
-                            placeholder="Enter email address"
-                            autocomplete="email"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="mb-4">
-
-                        <label class="form-label">
-                            Password
-                        </label>
-
-                        <input
-                            type="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="Create a password"
-                            autocomplete="new-password"
-                            required
-                        >
-
-                    </div>
-
-
-                    <button type="submit" class="btn btn-create w-100">
-
-                        <i class="bi bi-person-plus-fill me-2"></i>
-                        Create Analyst Account
-
-                    </button>
-
-                </form>
-
-            </div>
-
-        </div>
-
-
-        <!-- REGISTERED ANALYSTS TABLE -->
-
-        <div class="col-lg-8">
-
-            <div class="custom-card">
-
-                <div class="card-heading">
-
-                    <div class="card-heading-icon">
-                        <i class="bi bi-person-lines-fill"></i>
-                    </div>
-
-                    <div>
-                        <h4>Registered Analysts</h4>
-                        <p>View and manage existing Analyst accounts</p>
-                    </div>
-
-                </div>
-
-
-                <div class="table-responsive">
-
-                    <table class="table table-hover align-middle">
-
-                        <thead>
-
-                            <tr>
-                                <th>Username</th>
-                                <th>Email</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-                            {% for analyst in analysts %}
-
-                                <tr>
-
-                                    <td class="username-cell">
-                                        <i class="bi bi-person-circle me-2"
-                                           style="color: var(--green);"></i>
-                                        {{ analyst.username }}
-                                    </td>
-
-
-                                    <td>
-                                        {{ analyst.email }}
-                                    </td>
-
-
-                                    <td>
-
-                                        {% if analyst.is_active %}
-
-                                            <span class="status-badge status-active">
-                                                <i class="bi bi-check-circle-fill me-1"></i>
-                                                Active
-                                            </span>
-
-                                        {% else %}
-
-                                            <span class="status-badge status-inactive">
-                                                <i class="bi bi-x-circle-fill me-1"></i>
-                                                Inactive
-                                            </span>
-
-                                        {% endif %}
-
-                                    </td>
-
-
-                                    <td>
-
-                                        <div class="action-buttons">
-
-                                            <!-- DELETE -->
-
-                                            <form method="POST"
-                                                  action="{% url 'delete_analyst' analyst.id %}"
-                                                  onsubmit="return confirm('Are you sure you want to delete this Analyst?');">
-
-                                                {% csrf_token %}
-
-                                                <button type="submit"
-                                                        class="btn-action btn-delete">
-
-                                                    <i class="bi bi-trash3 me-1"></i>
-                                                    Delete
-
-                                                </button>
-
-                                            </form>
-
-
-                                            <!-- ACTIVATE / DEACTIVATE -->
-
-                                            <form method="POST"
-                                                  action="{% url 'toggle_analyst_status' analyst.id %}">
-
-                                                {% csrf_token %}
-
-                                                {% if analyst.is_active %}
-
-                                                    <button type="submit"
-                                                            class="btn-action btn-deactivate">
-
-                                                        <i class="bi bi-person-dash me-1"></i>
-                                                        Deactivate
-
-                                                    </button>
-
-                                                {% else %}
-
-                                                    <button type="submit"
-                                                            class="btn-action btn-activate">
-
-                                                        <i class="bi bi-person-check me-1"></i>
-                                                        Activate
-
-                                                    </button>
-
-                                                {% endif %}
-
-                                            </form>
-
-                                        </div>
-
-                                    </td>
-
-                                </tr>
-
-                            {% empty %}
-
-                                <tr>
-                                    <td colspan="4" class="text-center py-5">
-
-                                        <i class="bi bi-people"
-                                           style="font-size: 35px; color: var(--muted);"></i>
-
-                                        <p class="mt-3 mb-0"
-                                           style="color: var(--muted);">
-
-                                            No analysts registered yet.
-
-                                        </p>
-
-                                    </td>
-                                </tr>
-
-                            {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-
-                <div class="table-footer">
-
-                    <span>
-                        <i class="bi bi-people me-1"></i>
-                        Total Analysts
-                    </span>
-
-                    <strong style="color: var(--green);">
-                        {{ analysts|length }}
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
 </main>
 
-
-<!-- FOOTER -->
-
-<footer class="footer">
-
-    © 2026 EarthScape Climate Agency. All rights reserved.
-
-</footer>
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+<script>
+    function toggleSidebar(){
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+</script>
 </body>
 </html>
+

@@ -4,7 +4,7 @@ from analytics import views as analytics_views
 from django.views.generic import TemplateView
 
 urlpatterns = [
-    path('landing/', TemplateView.as_view(template_name='landing.html'), name='landing'),
+    path('', TemplateView.as_view(template_name='landing.html'), name='landing'),
 
     path('admin/', analytics_views.admin_dashboard, name='admin_dashboard'),
 
@@ -14,5 +14,5 @@ urlpatterns = [
 
     path('upload/', include('climate_data.urls')),
 
-    path('', include('analytics.urls')),
+    path('dashboard/', include('analytics.urls')),
 ]

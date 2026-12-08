@@ -1,650 +1,222 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>EarthScape | Feedback & Support</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <title>EarthScape | Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #09141c;
-            --sidebar: #101e27;
-            --panel: #142630;
-            --panel-light: #192f3a;
-            --border: #29414b;
-            --green: #49d6a0;
-            --text: #edf5f4;
-            --muted: #91a6ad;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f4f0e8; color: #1a2e1a; display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-        }
-
-        /* HEADER */
-
-        .topbar {
-            background: rgba(16,30,39,.97);
-            border-bottom: 1px solid var(--border);
-            padding: 15px 4%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .brand-icon {
-            width: 45px;
-            height: 45px;
-            background: rgba(73,214,160,.12);
-            border: 1px solid rgba(73,214,160,.25);
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--green);
-            font-size: 23px;
-        }
-
-        .brand-name {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -.7px;
-        }
-
-        .brand-name span {
-            color: var(--green);
-        }
-
-        .brand-subtitle {
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 3px;
-            letter-spacing: .5px;
-        }
-
-        .btn-header {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
-            color: var(--text);
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 11px 16px;
-            font-size: 11px;
-            font-weight: 700;
-            transition: .25s;
-        }
-
-        .btn-header:hover {
-            background: var(--green);
-            color: #09251d;
-            border-color: var(--green);
-            transform: translateY(-2px);
-        }
+        /* SIDEBAR */
+        .sidebar { width: 280px; min-width: 280px; background: #1a3d1a; min-height: 100vh; display: flex; flex-direction: column; padding: 36px 22px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; overflow-y: auto; }
+        .sidebar-logo { margin-bottom: 44px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #5a8a5a; padding: 0 10px; margin: 28px 0 10px; }
+        .sidebar a { display: flex; align-items: center; gap: 14px; color: #9abf9a; text-decoration: none; padding: 14px 14px; border-radius: 10px; font-size: 20px; font-weight: 400; font-family: 'Instrument Serif', serif; letter-spacing: 0.3px; transition: .2s; margin-bottom: 3px; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.09); color: #e8f5e0; }
+        .sidebar a.active { color: #c8f090; background: rgba(200,240,144,0.1); }
+        .sidebar a svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.8; }
+        .sidebar-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
 
         /* MAIN */
+        .main { margin-left: 280px; flex: 1; padding: 48px 56px; min-width: 0; }
 
-        .main-container {
-            max-width: 1250px;
-            margin: auto;
-            padding: 38px 25px;
-        }
+        /* TOPBAR */
+        .topbar { margin-bottom: 48px; }
+        .topbar-title { font-family: 'Instrument Serif', serif; font-size: clamp(42px, 4vw, 64px); font-weight: 400; letter-spacing: -2px; color: #1a3a1a; line-height: 1.0; }
+        .topbar-title em { font-style: italic; color: #2d6a2d; }
+        .topbar-sub { font-size: 16px; color: #6a8a6a; margin-top: 8px; }
 
-        .breadcrumb-text {
-            color: var(--muted);
-            font-size: 11px;
-            margin-bottom: 12px;
-        }
+        /* GRID */
+        .feedback-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
 
-        .breadcrumb-text span {
-            color: var(--green);
-        }
+        /* CARD */
+        .card { background: #fff; border: 1px solid #e0dcd0; border-radius: 20px; padding: 40px; }
+        .card-title { font-family: 'Instrument Serif', serif; font-size: 32px; font-weight: 400; letter-spacing: -0.5px; color: #1a3a1a; margin-bottom: 8px; }
+        .card-title em { font-style: italic; color: #2d6a2d; }
+        .card-sub { font-size: 16px; color: #6a8a6a; margin-bottom: 36px; line-height: 1.6; }
 
-        .page-heading {
-            margin-bottom: 30px;
-        }
-
-        .page-heading h2 {
-            font-size: 27px;
-            font-weight: 800;
-            margin-bottom: 9px;
-            letter-spacing: -.7px;
-        }
-
-        .page-heading p {
-            font-size: 12px;
-            color: var(--muted);
-            margin: 0;
-            line-height: 1.7;
-        }
-
-        /* CONTENT LAYOUT */
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 0.85fr 1.4fr;
-            gap: 23px;
-            align-items: stretch;
-        }
-
-        .info-panel {
-            background: linear-gradient(145deg,#153b37,#142b32);
-            border: 1px solid rgba(73,214,160,.2);
-            border-radius: 16px;
-            padding: 30px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .info-panel::after {
-            content: "";
-            position: absolute;
-            width: 190px;
-            height: 190px;
-            border: 1px solid rgba(73,214,160,.10);
-            border-radius: 50%;
-            right: -75px;
-            bottom: -75px;
-        }
-
-        .info-main-icon {
-            width: 58px;
-            height: 58px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(73,214,160,.14);
-            border: 1px solid rgba(73,214,160,.25);
-            color: var(--green);
-            border-radius: 15px;
-            font-size: 27px;
-            margin-bottom: 25px;
-        }
-
-        .info-panel h3 {
-            font-size: 21px;
-            font-weight: 800;
-            line-height: 1.5;
-            margin-bottom: 12px;
-        }
-
-        .info-panel h3 span {
-            color: var(--green);
-        }
-
-        .info-panel > p {
-            color: #a7bbb9;
-            font-size: 11px;
-            line-height: 1.9;
-            margin-bottom: 28px;
-        }
-
-        .info-feature {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .feature-icon {
-            width: 34px;
-            height: 34px;
-            min-width: 34px;
-            border-radius: 9px;
-            background: rgba(73,214,160,.12);
-            color: var(--green);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .info-feature h6 {
-            font-size: 11px;
-            font-weight: 700;
-            margin: 2px 0 5px;
-        }
-
-        .info-feature p {
-            color: var(--muted);
-            font-size: 10px;
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        .form-panel {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 10px 35px rgba(0,0,0,.13);
-        }
-
-        .form-heading {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            margin-bottom: 25px;
-        }
-
-        .form-heading-icon {
-            width: 43px;
-            height: 43px;
-            background: rgba(73,214,160,.12);
-            color: var(--green);
-            border-radius: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-        }
-
-        .form-heading h5 {
-            font-size: 15px;
-            font-weight: 750;
-            margin: 0;
-        }
-
-        .form-heading p {
-            font-size: 10px;
-            color: var(--muted);
-            margin: 5px 0 0;
-        }
+        /* MESSAGES */
+        .msg { padding: 16px 20px; border-radius: 14px; font-size: 16px; margin-bottom: 28px; font-weight: 500; }
+        .msg-error { background: rgba(180,40,40,0.08); border: 1px solid rgba(180,40,40,0.2); color: #a03030; }
+        .msg-success { background: rgba(45,106,45,0.08); border: 1px solid rgba(45,106,45,0.2); color: #2d6a2d; }
 
         /* FORM */
+        .field { margin-bottom: 24px; }
+        .field label { display: block; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6a8a6a; margin-bottom: 10px; }
+        .field input, .field select, .field textarea { width: 100%; padding: 16px 20px; background: #fafaf6; border: 1.5px solid #d4ccb8; border-radius: 14px; font-size: 17px; color: #1a3a1a; font-family: 'Inter', sans-serif; outline: none; transition: border-color .2s; }
+        .field input::placeholder, .field textarea::placeholder { color: #a0aa98; }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: #2d6a2d; box-shadow: 0 0 0 3px rgba(45,106,45,0.08); }
+        .field select { appearance: none; cursor: pointer; }
+        .field textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
+        .btn-submit { width: 100%; padding: 18px; background: #1e4a1e; color: #e8f5e0; border: none; border-radius: 50px; font-size: 17px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: .25s; }
+        .btn-submit:hover { background: #2d6a2d; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(30,74,30,0.2); }
 
-        .form-label {
-            color: #cbdcdb;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
+        /* INFO */
+        .info-list { display: flex; flex-direction: column; gap: 20px; }
+        .info-item { display: flex; gap: 18px; align-items: flex-start; padding: 20px; background: #fafaf6; border: 1px solid #e0dcd0; border-radius: 14px; }
+        .info-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(45,106,45,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .info-item-title { font-size: 17px; font-weight: 600; color: #1a3a1a; margin-bottom: 5px; }
+        .info-item-desc { font-size: 15px; color: #6a8a6a; line-height: 1.6; }
 
-        .form-control,
-        .form-select {
-            background-color: var(--panel-light);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 12px 13px;
-            border-radius: 9px;
-            font-size: 11px;
-        }
+        /* MOBILE */
+        .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3d1a; padding: 14px 20px; align-items: center; justify-content: space-between; }
+        .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px; }
+        .hamburger span { display: block; width: 22px; height: 2px; background: #a8e090; border-radius: 2px; }
+        .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 49; }
 
-        .form-control:focus,
-        .form-select:focus {
-            background-color: var(--panel-light);
-            color: var(--text);
-            border-color: var(--green);
-            box-shadow: 0 0 0 3px rgba(73,214,160,.09);
-        }
-
-        .form-control::placeholder {
-            color: #71868e;
-        }
-
-        .form-select option {
-            background: var(--panel);
-            color: var(--text);
-        }
-
-        textarea.form-control {
-            resize: vertical;
-            min-height: 130px;
-        }
-
-        .btn-submit {
-            width: 100%;
-            background: var(--green);
-            color: #09251d;
-            border: 1px solid var(--green);
-            border-radius: 9px;
-            padding: 13px 18px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: .25s;
-        }
-
-        .btn-submit:hover {
-            background: #63e6b4;
-            color: #09251d;
-            transform: translateY(-2px);
-        }
-
-        .alert {
-            border-radius: 9px;
-            font-size: 11px;
-            padding: 13px 15px;
-        }
-
-        .alert-success {
-            background: rgba(73,214,160,.12);
-            color: #72e8b7;
-            border: 1px solid rgba(73,214,160,.3);
-        }
-
-        .alert-danger {
-            background: rgba(220,80,80,.12);
-            color: #ff9999;
-            border: 1px solid rgba(220,80,80,.3);
-        }
-
-        .privacy-note {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 15px;
-        }
-
-        .privacy-note i {
-            color: var(--green);
-        }
-
-        /* FOOTER */
-
-        .footer {
-            text-align: center;
-            color: #71878e;
-            font-size: 10px;
-            padding: 24px;
-            margin-top: 40px;
-            border-top: 1px solid var(--border);
-        }
-
-        @media(max-width:850px) {
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .info-panel {
-                padding: 25px;
-            }
-
-            .main-container {
-                padding: 28px 18px;
-            }
-        }
-
-        @media(max-width:480px) {
-            .topbar {
-                align-items: flex-start;
-                flex-direction: column;
-                padding: 14px 18px;
-            }
-
-            .btn-header {
-                width: 100%;
-            }
-
-            .main-container {
-                padding: 24px 14px;
-            }
-
-            .page-heading h2 {
-                font-size: 23px;
-            }
-
-            .form-panel {
-                padding: 20px;
-            }
-        }
+        @media(max-width:1024px){ .sidebar { transform: translateX(-100%); transition: transform .3s; } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; padding: 90px 24px 40px; } .mobile-bar { display: flex; } .mobile-overlay.open { display: block; } .feedback-grid { grid-template-columns: 1fr; } }
+        @media(max-width:576px){ .main { padding: 80px 16px 32px; } .card { padding: 28px 20px; } }
     </style>
 </head>
-
 <body>
 
-<!-- HEADER -->
+<div class="mobile-bar">
+    <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+        <svg width="32" height="32" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+        <span style="font-family:'Instrument Serif',serif;font-size:17px;color:#e8f5e0;">EARTH<em style="font-style:italic;color:#a8e090;">Scape</em></span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+</div>
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-<nav class="topbar">
-
-    <div class="brand">
-
-        <div class="brand-icon">
-            <i class="bi bi-globe-americas"></i>
-        </div>
-
-        <div>
-            <div class="brand-name">
-                Earth<span>Scape</span>
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:11px;">
+            <svg width="38" height="38" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M5 15 Q21 18 37 15" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M5 27 Q21 24 37 27" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+            <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.2;">
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;color:#e8f5e0;letter-spacing:1px;">EARTH</span>
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;font-style:italic;color:#a8e090;letter-spacing:0.5px;margin-top:-1px;">Scape</span>
             </div>
-
-            <div class="brand-subtitle">
-                CLIMATE INTELLIGENCE SYSTEM
-            </div>
-        </div>
-
+        </a>
     </div>
+
+    <div class="nav-label">Main</div>
+    <a href="/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+
+    <div class="nav-label">Climate</div>
+    <a href="/upload/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Data</a>
+    <a href="/upload/records/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Climate Records</a>
+    <a href="/dashboard/analytics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Data Analytics</a>
+    <a href="/dashboard/prediction/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Predictions</a>
+
+    <div class="nav-label">System</div>
+    <a href="/dashboard/alerts/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Alerts</a>
+    <a href="/dashboard/feedback/" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Feedback</a>
 
     {% if request.user.is_superuser %}
-        <a href="{% url 'admin_dashboard' %}" class="btn-header">
-            <i class="bi bi-arrow-left"></i>
-            Back to Dashboard
-        </a>
-    {% else %}
-        <a href="{% url 'dashboard' %}" class="btn-header">
-            <i class="bi bi-arrow-left"></i>
-            Back to Dashboard
-        </a>
+    <div class="nav-label">Admin</div>
+    <a href="/admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Panel</a>
+    <a href="{% url 'user_management' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>User Management</a>
     {% endif %}
 
-</nav>
-
-<!-- MAIN CONTENT -->
-
-<main class="main-container">
-
-    <div class="breadcrumb-text">
-        EarthScape
-        <i class="bi bi-chevron-right mx-1"></i>
-        <span>Feedback & Support</span>
-    </div>
-
-    <div class="page-heading">
-        <h2>
-            <i class="bi bi-chat-square-heart-fill me-2" style="color:var(--green);"></i>
-            Feedback & Support
-        </h2>
-
-        <p>
-            Your feedback helps us improve our climate intelligence platform.
-            Share your suggestions, report issues or tell us about your experience.
-        </p>
-    </div>
-
-    <div class="content-grid">
-
-        <!-- LEFT INFORMATION PANEL -->
-
-        <div class="info-panel">
-
-            <div class="info-main-icon">
-                <i class="bi bi-chat-dots-fill"></i>
-            </div>
-
-            <h3>
-                Your Voice.<br>
-                Our <span>Improvement.</span>
-            </h3>
-
-            <p>
-                We value your experience with EarthScape. Your feedback helps
-                us make our climate monitoring and analytics system better.
-            </p>
-
-            <div class="info-feature">
-                <div class="feature-icon">
-                    <i class="bi bi-lightbulb"></i>
-                </div>
-
-                <div>
-                    <h6>Share Suggestions</h6>
-                    <p>Help us discover new ideas and useful improvements.</p>
-                </div>
-            </div>
-
-            <div class="info-feature">
-                <div class="feature-icon">
-                    <i class="bi bi-exclamation-circle"></i>
-                </div>
-
-                <div>
-                    <h6>Report Technical Issues</h6>
-                    <p>Tell us if you experience any problem using the platform.</p>
-                </div>
-            </div>
-
-            <div class="info-feature">
-                <div class="feature-icon">
-                    <i class="bi bi-shield-check"></i>
-                </div>
-
-                <div>
-                    <h6>Help Us Improve</h6>
-                    <p>Your feedback supports a more reliable user experience.</p>
-                </div>
-            </div>
-
+    <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(168,224,144,0.15);border:1.5px solid rgba(168,224,144,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8e090" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div style="min-width:0;"><div style="font-size:16px;color:#e8f5e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:serif;">{{ request.user.username }}</div><div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:2px;">{% if request.user.is_superuser %}Admin{% else %}Analyst{% endif %}</div></div>
         </div>
+        <a href="{% url 'logout' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+    </div>
+</aside>
 
-        <!-- RIGHT FEEDBACK FORM -->
+<main class="main">
 
-        <div class="form-panel">
+    <div class="topbar">
+        <div class="topbar-title">Feedback & <em>Support</em></div>
+        <div class="topbar-sub">Share your thoughts, report issues or suggest improvements</div>
+    </div>
 
-            <div class="form-heading">
+    <div class="feedback-grid">
 
-                <div class="form-heading-icon">
-                    <i class="bi bi-pencil-square"></i>
-                </div>
-
-                <div>
-                    <h5>Submit Your Feedback</h5>
-                    <p>Fill in the details below to send us your message.</p>
-                </div>
-
-            </div>
-
-            {% if success %}
-                <div class="alert alert-success">
-                    <i class="bi bi-check-circle-fill me-2"></i>
-                    {{ success }}
-                </div>
-            {% endif %}
+        <!-- FORM -->
+        <div class="card">
+            <div class="card-title">Send <em>Feedback</em></div>
+            <div class="card-sub">Fill in the form below and we'll review your message.</div>
 
             {% if error %}
-                <div class="alert alert-danger">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    {{ error }}
-                </div>
+            <div class="msg msg-error">{{ error }}</div>
+            {% endif %}
+
+            {% if success %}
+            <div class="msg msg-success">{{ success }}</div>
             {% endif %}
 
             <form method="POST">
-
                 {% csrf_token %}
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        <i class="bi bi-person me-1"></i>
-                        Full Name
-                    </label>
-
-                    <input type="text"
-                           name="name"
-                           class="form-control"
-                           placeholder="Enter your full name"
-                           maxlength="100"
-                           required>
+                <div class="field">
+                    <label>Full Name</label>
+                    <input type="text" name="name" placeholder="Your full name" required>
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        <i class="bi bi-envelope me-1"></i>
-                        Email Address
-                    </label>
-
-                    <input type="email"
-                           name="email"
-                           class="form-control"
-                           placeholder="Enter your email address"
-                           maxlength="254"
-                           required>
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="you@example.com" required>
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        <i class="bi bi-tag me-1"></i>
-                        Feedback Category
-                    </label>
-
-                    <select name="category" class="form-select" required>
-                        <option value="">Select Category</option>
-                        <option value="Suggestion">Suggestion</option>
-                        <option value="Complaint">Complaint</option>
-                        <option value="Technical Issue">Technical Issue</option>
+                <div class="field">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="">— Select category —</option>
+                        <option value="Bug Report">Bug Report</option>
+                        <option value="Feature Request">Feature Request</option>
+                        <option value="Data Issue">Data Issue</option>
                         <option value="General Feedback">General Feedback</option>
+                        <option value="Other">Other</option>
                     </select>
                 </div>
-
-                <div class="mb-4">
-                    <label class="form-label">
-                        <i class="bi bi-chat-left-text me-1"></i>
-                        Your Message
-                    </label>
-
-                    <textarea name="message"
-                              class="form-control"
-                              rows="5"
-                              maxlength="2000"
-                              placeholder="Write your feedback here..."
-                              required></textarea>
+                <div class="field">
+                    <label>Message</label>
+                    <textarea name="message" placeholder="Describe your feedback in detail..." required></textarea>
                 </div>
-
-                <button type="submit" class="btn-submit">
-                    <i class="bi bi-send-fill me-2"></i>
-                    Submit Feedback
-                </button>
-
-                <div class="privacy-note">
-                    <i class="bi bi-shield-lock-fill"></i>
-                    Your message will be submitted securely.
-                </div>
-
+                <button type="submit" class="btn-submit">Submit Feedback →</button>
             </form>
+        </div>
 
+        <!-- INFO -->
+        <div>
+            <div class="card">
+                <div class="card-title">Why <em>Feedback?</em></div>
+                <div class="card-sub" style="margin-bottom:28px;">Your input helps us improve EarthScape for everyone.</div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <div>
+                            <div class="info-item-title">Report Bugs</div>
+                            <div class="info-item-desc">Found something broken? Let us know so we can fix it quickly.</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                        <div>
+                            <div class="info-item-title">Request Features</div>
+                            <div class="info-item-desc">Have an idea? Suggest new analytics, charts or modules.</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                        </div>
+                        <div>
+                            <div class="info-item-title">General Feedback</div>
+                            <div class="info-item-desc">Share your overall experience with the EarthScape platform.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
     </div>
-
-    <footer class="footer">
-        © 2026 EarthScape Climate Agency. All rights reserved.
-    </footer>
-
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+<script>
+    function toggleSidebar(){
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+</script>
 </body>
 </html>
+

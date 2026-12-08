@@ -1,592 +1,224 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>EarthScape | Climate Alerts</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-          rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #0b1220;
-            --card: #151f30;
-            --card-light: #1b293b;
-            --green: #19c37d;
-            --green-dark: #119966;
-            --text: #e8eef5;
-            --muted: #94a3b8;
-            --border: rgba(255,255,255,0.08);
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f4f0e8; color: #1a2e1a; display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-        }
+        /* SIDEBAR */
+        .sidebar { width: 280px; min-width: 280px; background: #1a3d1a; min-height: 100vh; display: flex; flex-direction: column; padding: 36px 22px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; overflow-y: auto; }
+        .sidebar-logo { margin-bottom: 44px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #5a8a5a; padding: 0 10px; margin: 28px 0 10px; }
+        .sidebar a { display: flex; align-items: center; gap: 14px; color: #9abf9a; text-decoration: none; padding: 14px 14px; border-radius: 10px; font-size: 20px; font-weight: 400; font-family: 'Instrument Serif', serif; letter-spacing: 0.3px; transition: .2s; margin-bottom: 3px; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.09); color: #e8f5e0; }
+        .sidebar a.active { color: #c8f090; background: rgba(200,240,144,0.1); }
+        .sidebar a svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.8; }
+        .sidebar-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-        }
+        /* MAIN */
+        .main { margin-left: 280px; flex: 1; padding: 48px 56px; min-width: 0; }
 
-        .main-container {
-            max-width: 1250px;
-        }
+        /* TOPBAR */
+        .topbar { margin-bottom: 40px; }
+        .topbar-title { font-family: 'Instrument Serif', serif; font-size: clamp(42px, 4vw, 64px); font-weight: 400; letter-spacing: -2px; color: #1a3a1a; line-height: 1.0; }
+        .topbar-title em { font-style: italic; color: #2d6a2d; }
+        .topbar-sub { font-size: 16px; color: #6a8a6a; margin-top: 8px; }
 
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
+        /* STAT CARDS */
+        .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: #fff; border: 1px solid #e0dcd0; border-radius: 18px; padding: 28px; transition: .2s; }
+        .stat-card:hover { transform: translateY(-2px); border-color: #c8d4b0; }
+        .stat-label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a9a8a; margin-bottom: 14px; }
+        .stat-value { font-family: 'Instrument Serif', serif; font-size: 56px; font-weight: 400; letter-spacing: -2px; line-height: 1; margin-bottom: 8px; }
+        .stat-note { font-size: 14px; color: #8a9a8a; }
+        .v-green { color: #2d6a2d; }
+        .v-red { color: #c03030; }
+        .v-yellow { color: #b87a10; }
+        .v-dark { color: #1a3a1a; }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        /* SECTION HEADING */
+        .section-heading { font-family: 'Instrument Serif', serif; font-size: 36px; font-weight: 400; letter-spacing: -1px; color: #1a3a1a; margin: 0 0 24px; }
+        .section-heading em { font-style: italic; color: #2d6a2d; }
 
-        .brand-icon {
-            width: 48px;
-            height: 48px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 14px;
-            background: rgba(25,195,125,0.13);
-            color: var(--green);
-            font-size: 24px;
-        }
+        /* ALERTS LIST */
+        .alerts-card { background: #fff; border: 1px solid #e0dcd0; border-radius: 20px; overflow: hidden; }
+        .alerts-header { padding: 28px 36px; border-bottom: 1px solid #e0dcd0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .alerts-header-title { font-family: 'Instrument Serif', serif; font-size: 24px; color: #1a3a1a; }
+        .alerts-header-title em { font-style: italic; color: #2d6a2d; }
 
-        .brand h4 {
-            margin: 0;
-            font-weight: 700;
-        }
+        .alert-row { display: flex; align-items: flex-start; gap: 20px; padding: 24px 36px; border-bottom: 1px solid #f0ece4; transition: background .15s; }
+        .alert-row:last-child { border-bottom: none; }
+        .alert-row:hover { background: #fafaf6; }
 
-        .brand small {
-            color: var(--muted);
-        }
+        .alert-badge { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .badge-critical { background: rgba(192,48,32,0.1); }
+        .badge-warning { background: rgba(184,122,16,0.1); }
+        .badge-info { background: rgba(45,106,45,0.1); }
 
-        .btn-dashboard {
-            background: var(--green);
-            color: #071a12;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 9px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: 0.3s;
-        }
+        .alert-body { flex: 1; min-width: 0; }
+        .alert-message { font-size: 17px; font-weight: 600; color: #1a3a1a; margin-bottom: 8px; line-height: 1.4; }
+        .alert-meta { display: flex; flex-wrap: wrap; gap: 16px; }
+        .alert-meta-item { font-size: 14px; color: #6a8a6a; display: flex; align-items: center; gap: 6px; }
+        .alert-meta-dot { width: 6px; height: 6px; border-radius: 50%; background: #c8d4b0; }
 
-        .btn-dashboard:hover {
-            background: var(--green-dark);
-            color: white;
-        }
+        .severity-tag { padding: 5px 14px; border-radius: 50px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; flex-shrink: 0; }
+        .tag-critical { background: rgba(192,48,32,0.1); color: #c03020; }
+        .tag-warning { background: rgba(184,122,16,0.1); color: #b87a10; }
+        .tag-info { background: rgba(45,106,45,0.1); color: #2d6a2d; }
 
-        .page-header {
-            background: linear-gradient(120deg, #142b35, #153c35);
-            border: 1px solid rgba(25,195,125,0.18);
-            padding: 30px;
-            border-radius: 18px;
-            margin-bottom: 25px;
-        }
+        /* EMPTY */
+        .empty-state { text-align: center; padding: 80px 40px; }
+        .empty-title { font-family: 'Instrument Serif', serif; font-size: 32px; color: #6a8a6a; margin-bottom: 12px; }
+        .empty-sub { font-size: 16px; color: #9aaa9a; }
 
-        .page-header h2 {
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
+        /* MOBILE */
+        .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3d1a; padding: 14px 20px; align-items: center; justify-content: space-between; }
+        .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px; }
+        .hamburger span { display: block; width: 22px; height: 2px; background: #a8e090; border-radius: 2px; }
+        .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 49; }
 
-        .page-header p {
-            color: #b4c7c7;
-            margin: 0;
-        }
-
-        .header-icon {
-            width: 58px;
-            height: 58px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(25,195,125,0.15);
-            color: var(--green);
-            font-size: 28px;
-        }
-
-        .count-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            padding: 24px;
-            border-radius: 15px;
-            height: 100%;
-            transition: 0.3s;
-        }
-
-        .count-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(25,195,125,0.3);
-        }
-
-        .stat-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-        }
-
-        .stat-icon {
-            width: 45px;
-            height: 45px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 12px;
-            font-size: 21px;
-        }
-
-        .icon-total {
-            background: rgba(25,195,125,0.13);
-            color: var(--green);
-        }
-
-        .icon-critical {
-            background: rgba(220,53,69,0.15);
-            color: #ff6675;
-        }
-
-        .icon-warning {
-            background: rgba(255,159,67,0.15);
-            color: #ffad60;
-        }
-
-        .stat-label {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 8px;
-        }
-
-        .stat-number {
-            font-size: 32px;
-            font-weight: 700;
-        }
-
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 35px 0 20px;
-        }
-
-        .section-heading h4 {
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .alert-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-left: 5px solid #64748b;
-            border-radius: 14px;
-            padding: 24px;
-            margin-bottom: 18px;
-            transition: 0.3s;
-        }
-
-        .alert-card:hover {
-            background: var(--card-light);
-            transform: translateY(-2px);
-        }
-
-        .alert-card.critical {
-            border-left-color: #ef5364;
-        }
-
-        .alert-card.warning {
-            border-left-color: #f59e0b;
-        }
-
-        .alert-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin: 0;
-            word-break: break-word;
-        }
-
-        .alert-message {
-            color: #c3cedb;
-            line-height: 1.7;
-            margin: 15px 0 20px;
-        }
-
-        .badge {
-            padding: 8px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-
-        .reading-box {
-            background: rgba(255,255,255,0.035);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-            height: 100%;
-        }
-
-        .reading-label {
-            display: block;
-            color: var(--muted);
-            font-size: 12px;
-            margin-bottom: 7px;
-        }
-
-        .reading-value {
-            font-size: 17px;
-            font-weight: 700;
-        }
-
-        .reading-value i {
-            color: var(--green);
-            margin-right: 5px;
-        }
-
-        .detected-time {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .empty-state {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 15px;
-            text-align: center;
-            padding: 55px 20px;
-        }
-
-        .empty-icon {
-            font-size: 48px;
-            color: var(--green);
-            margin-bottom: 15px;
-        }
-
-        .empty-state p {
-            color: var(--muted);
-        }
-
-        .success-message {
-            background: rgba(25,195,125,0.12);
-            border: 1px solid rgba(25,195,125,0.25);
-            color: #75e5b3;
-            border-radius: 10px;
-            padding: 15px 18px;
-        }
-
-        .btn-secondary-custom {
-            background: var(--card-light);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 10px 18px;
-            border-radius: 9px;
-            text-decoration: none;
-            display: inline-block;
-            transition: 0.3s;
-        }
-
-        .btn-secondary-custom:hover {
-            background: #26384c;
-            color: white;
-        }
-
-        .footer {
-            border-top: 1px solid var(--border);
-            margin-top: 40px;
-            padding: 22px 0;
-            color: var(--muted);
-            font-size: 12px;
-            text-align: center;
-        }
-
-        @media(max-width: 576px) {
-            .page-header {
-                padding: 22px;
-            }
-
-            .alert-card {
-                padding: 18px;
-            }
-
-            .stat-number {
-                font-size: 27px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-            }
-        }
+        @media(max-width:1024px){ .sidebar { transform: translateX(-100%); transition: transform .3s; } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; padding: 90px 24px 40px; } .mobile-bar { display: flex; } .mobile-overlay.open { display: block; } .stats-grid { grid-template-columns: 1fr 1fr; } }
+        @media(max-width:576px){ .main { padding: 80px 16px 32px; } .alert-row { padding: 20px 20px; gap: 14px; } .alerts-header { padding: 20px 20px; } .stat-value { font-size: 44px; } }
     </style>
 </head>
-
 <body>
 
-<div class="container main-container py-4">
+<div class="mobile-bar">
+    <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+        <svg width="32" height="32" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+        <span style="font-family:'Instrument Serif',serif;font-size:17px;color:#e8f5e0;">EARTH<em style="font-style:italic;color:#a8e090;">Scape</em></span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+</div>
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-    <!-- Top Navigation -->
-    <div class="topbar">
-
-        <div class="brand">
-            <div class="brand-icon">
-                <i class="bi bi-globe-americas"></i>
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:11px;">
+            <svg width="38" height="38" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M5 15 Q21 18 37 15" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M5 27 Q21 24 37 27" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+            <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.2;">
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;color:#e8f5e0;letter-spacing:1px;">EARTH</span>
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;font-style:italic;color:#a8e090;letter-spacing:0.5px;margin-top:-1px;">Scape</span>
             </div>
-
-            <div>
-                <h4>EarthScape</h4>
-                <small>Climate Intelligence System</small>
-            </div>
-        </div>
-
-        <a href="{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}"
-           class="btn-dashboard">
-            <i class="bi bi-speedometer2 me-2"></i>
-            Dashboard
         </a>
-
     </div>
 
-    <!-- Page Header -->
-    <div class="page-header">
+    <div class="nav-label">Main</div>
+    <a href="/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
 
-        <div class="d-flex align-items-center gap-3">
+    <div class="nav-label">Climate</div>
+    <a href="/upload/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Data</a>
+    <a href="/upload/records/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Climate Records</a>
+    <a href="/dashboard/analytics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Data Analytics</a>
+    <a href="/dashboard/prediction/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Predictions</a>
 
-            <div class="header-icon">
-                <i class="bi bi-exclamation-triangle"></i>
-            </div>
+    <div class="nav-label">System</div>
+    <a href="/dashboard/alerts/" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Alerts</a>
+    <a href="/dashboard/feedback/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Feedback</a>
 
-            <div>
-                <h2>Climate Alerts & Notifications</h2>
-                <p>
-                    Automatic climate monitoring and unusual reading detection
-                </p>
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- Success Message -->
-    {% if generated_count > 0 %}
-    <div class="success-message mb-4">
-        <i class="bi bi-check-circle-fill me-2"></i>
-        {{ generated_count }} new climate alert(s) generated successfully!
-    </div>
+    {% if request.user.is_superuser %}
+    <div class="nav-label">Admin</div>
+    <a href="/admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Panel</a>
+    <a href="{% url 'user_management' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>User Management</a>
     {% endif %}
 
-    <!-- Statistics -->
-    <div class="row g-4">
-
-        <div class="col-md-4">
-            <div class="count-card">
-
-                <div class="stat-top">
-                    <div class="stat-label mb-0">Total Alerts</div>
-
-                    <div class="stat-icon icon-total">
-                        <i class="bi bi-bell"></i>
-                    </div>
-                </div>
-
-                <div class="stat-number">{{ total_alerts }}</div>
-                <small class="text-secondary">All detected alerts</small>
-
-            </div>
+    <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(168,224,144,0.15);border:1.5px solid rgba(168,224,144,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8e090" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div style="min-width:0;"><div style="font-size:16px;color:#e8f5e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:serif;">{{ request.user.username }}</div><div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:2px;">{% if request.user.is_superuser %}Admin{% else %}Analyst{% endif %}</div></div>
         </div>
+        <a href="{% url 'logout' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+    </div>
+</aside>
 
-        <div class="col-md-4">
-            <div class="count-card">
+<main class="main">
 
-                <div class="stat-top">
-                    <div class="stat-label mb-0">Critical Alerts</div>
-
-                    <div class="stat-icon icon-critical">
-                        <i class="bi bi-exclamation-octagon"></i>
-                    </div>
-                </div>
-
-                <div class="stat-number text-danger">{{ critical_count }}</div>
-                <small class="text-secondary">High priority alerts</small>
-
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="count-card">
-
-                <div class="stat-top">
-                    <div class="stat-label mb-0">Warning Alerts</div>
-
-                    <div class="stat-icon icon-warning">
-                        <i class="bi bi-exclamation-circle"></i>
-                    </div>
-                </div>
-
-                <div class="stat-number text-warning">{{ warning_count }}</div>
-                <small class="text-secondary">Moderate priority alerts</small>
-
-            </div>
-        </div>
-
+    <div class="topbar">
+        <div class="topbar-title">Climate <em>Alerts</em></div>
+        <div class="topbar-sub">Automatic threshold monitoring — temperature, humidity and CO₂</div>
     </div>
 
-    <!-- Alert List Heading -->
-    <div class="section-heading">
-
-        <div>
-            <h4>
-                <i class="bi bi-activity me-2" style="color: var(--green);"></i>
-                Detected Climate Alerts
-            </h4>
-
-            <small class="text-secondary">
-                Monitor unusual environmental readings
-            </small>
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Alerts</div>
+            <div class="stat-value v-dark">{{ total_alerts }}</div>
+            <div class="stat-note">All detected alerts</div>
         </div>
-
-        <span class="badge bg-secondary">
-            {{ total_alerts }} Total Records
-        </span>
-
+        <div class="stat-card">
+            <div class="stat-label">Critical</div>
+            <div class="stat-value v-red">{{ critical_count }}</div>
+            <div class="stat-note">Requires immediate attention</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Warnings</div>
+            <div class="stat-value v-yellow">{{ warning_count }}</div>
+            <div class="stat-note">Monitor closely</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">New This Run</div>
+            <div class="stat-value v-green">{{ generated_count }}</div>
+            <div class="stat-note">Generated just now</div>
+        </div>
     </div>
 
-    <!-- Alert List -->
-    {% for alert in alerts %}
+    <!-- ALERTS LIST -->
+    <div class="section-heading">Alert <em>Feed</em></div>
 
-    <div class="alert-card {% if alert.severity == 'Critical' %}critical{% else %}warning{% endif %}">
+    <div class="alerts-card">
+        <div class="alerts-header">
+            <div class="alerts-header-title">{{ total_alerts }} <em>alerts</em> detected</div>
+        </div>
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-            <h5 class="alert-title">
-                <i class="bi bi-geo-alt-fill me-2" style="color: var(--green);"></i>
-                {{ alert.location }} — {{ alert.alert_code|default:"Climate Anomaly" }}
-            </h5>
-
-            {% if alert.severity == "Critical" %}
-                <span class="badge bg-danger">
-                    <i class="bi bi-exclamation-octagon me-1"></i>
-                    Critical
+        {% if alerts %}
+            {% for alert in alerts %}
+            <div class="alert-row">
+                <div class="alert-badge {% if alert.severity == 'Critical' %}badge-critical{% elif alert.severity == 'Warning' %}badge-warning{% else %}badge-info{% endif %}">
+                    {% if alert.severity == 'Critical' %}
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c03020" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    {% elif alert.severity == 'Warning' %}
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b87a10" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    {% else %}
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    {% endif %}
+                </div>
+                <div class="alert-body">
+                    <div class="alert-message">{{ alert.message }}</div>
+                    <div class="alert-meta">
+                        <span class="alert-meta-item"><span class="alert-meta-dot"></span>{{ alert.location }}</span>
+                        <span class="alert-meta-item"><span class="alert-meta-dot"></span>{{ alert.temperature }}°C</span>
+                        <span class="alert-meta-item"><span class="alert-meta-dot"></span>{{ alert.humidity }}% humidity</span>
+                        <span class="alert-meta-item"><span class="alert-meta-dot"></span>{{ alert.co2 }} ppm CO₂</span>
+                        {% if alert.detected_at %}
+                        <span class="alert-meta-item"><span class="alert-meta-dot"></span>{{ alert.detected_at|date:"Y-m-d H:i" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="severity-tag {% if alert.severity == 'Critical' %}tag-critical{% elif alert.severity == 'Warning' %}tag-warning{% else %}tag-info{% endif %}">
+                    {{ alert.severity }}
                 </span>
-            {% elif alert.severity == "Warning" %}
-                <span class="badge bg-warning text-dark">
-                    <i class="bi bi-exclamation-circle me-1"></i>
-                    Warning
-                </span>
-            {% else %}
-                <span class="badge bg-secondary">Anomaly</span>
-            {% endif %}
-
-        </div>
-
-        <p class="alert-message">
-            {{ alert.message }}
-        </p>
-
-        <!-- Climate Readings -->
-        <div class="row g-3">
-
-            <div class="col-md-4">
-                <div class="reading-box">
-                    <span class="reading-label">TEMPERATURE</span>
-
-                    <div class="reading-value">
-                        <i class="bi bi-thermometer-half"></i>
-                        {{ alert.temperature }} °C
-                    </div>
-                </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="reading-box">
-                    <span class="reading-label">HUMIDITY</span>
-
-                    <div class="reading-value">
-                        <i class="bi bi-droplet-half"></i>
-                        {{ alert.humidity }} %
-                    </div>
-                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-title">No alerts detected</div>
+                <div class="empty-sub">All climate readings are within normal thresholds.</div>
             </div>
-
-            <div class="col-md-4">
-                <div class="reading-box">
-                    <span class="reading-label">CARBON DIOXIDE</span>
-
-                    <div class="reading-value">
-                        <i class="bi bi-cloud"></i>
-                        {{ alert.co2 }} ppm
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <hr style="border-color: var(--border); margin: 20px 0 14px;">
-
-        <div class="detected-time">
-            <i class="bi bi-clock me-2"></i>
-            Detected at:
-            {{ alert.detected_at|date:"d M Y, h:i A" }}
-        </div>
-
+        {% endif %}
     </div>
 
-    {% empty %}
+</main>
 
-    <div class="empty-state">
-
-        <div class="empty-icon">
-            <i class="bi bi-shield-check"></i>
-        </div>
-
-        <h4>No Climate Alerts</h4>
-
-        <p class="mb-0">
-            No unusual climate readings have been detected.
-            Your climate monitoring system is running normally.
-        </p>
-
-    </div>
-
-    {% endfor %}
-
-    <!-- Navigation Buttons -->
-    <div class="d-flex flex-wrap gap-3 mt-4">
-
-        <a href="{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}"
-           class="btn-dashboard">
-            <i class="bi bi-arrow-left me-2"></i>
-            Back to Dashboard
-        </a>
-
-        <a href="/prediction/" class="btn-secondary-custom">
-            <i class="bi bi-graph-up-arrow me-2"></i>
-            Temperature Prediction
-        </a>
-
-    </div>
-
-    <!-- Footer -->
-    <div class="footer">
-        © 2026 EarthScape | Climate Intelligence & Analytics System
-    </div>
-
-</div>
-
+<script>
+    function toggleSidebar(){
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+</script>
 </body>
 </html>
+

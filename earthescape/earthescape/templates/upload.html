@@ -1,822 +1,298 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>EarthScape | Upload Climate Data</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-          rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-
+    <title>EarthScape | Upload Data</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #0b141b;
-            --sidebar: #101e27;
-            --panel: #14242e;
-            --panel-light: #192d38;
-            --border: #263b46;
-            --green: #49d6a0;
-            --text: #edf5f4;
-            --muted: #91a6ad;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f4f0e8; color: #1a2e1a; display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px; min-width: 280px; background: #1a3d1a;
+            min-height: 100vh; display: flex; flex-direction: column;
+            padding: 36px 22px; position: fixed; top: 0; left: 0; bottom: 0;
+            z-index: 50; overflow-y: auto;
         }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-        }
-
-        /* HEADER */
-
-        .topbar {
-            background: var(--sidebar);
-            border-bottom: 1px solid var(--border);
-            padding: 17px 35px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .brand-icon {
-            width: 43px;
-            height: 43px;
-            background: rgba(73, 214, 160, 0.12);
-            border: 1px solid rgba(73, 214, 160, 0.2);
-            color: var(--green);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-        }
-
-        .brand-name {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -0.7px;
-        }
-
-        .brand-name span {
-            color: var(--green);
-        }
-
-        .brand-subtitle {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-        .btn-dashboard {
-            color: var(--text);
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            padding: 10px 16px;
-            border-radius: 9px;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 600;
-            transition: 0.3s;
-        }
-
-        .btn-dashboard:hover {
-            background: var(--green);
-            color: #09251d;
-            border-color: var(--green);
-        }
+        .sidebar-logo { margin-bottom: 44px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #5a8a5a; padding: 0 10px; margin: 28px 0 10px; }
+        .sidebar a { display: flex; align-items: center; gap: 14px; color: #9abf9a; text-decoration: none; padding: 14px 14px; border-radius: 10px; font-size: 20px; font-weight: 400; font-family: 'Instrument Serif', serif; letter-spacing: 0.3px; transition: .2s; margin-bottom: 3px; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.09); color: #e8f5e0; }
+        .sidebar a.active { color: #c8f090; background: rgba(200,240,144,0.1); }
+        .sidebar a svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.8; }
+        .sidebar-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
 
         /* MAIN */
+        .main { margin-left: 280px; flex: 1; padding: 48px 56px; min-width: 0; }
 
-        .main-container {
-            max-width: 1000px;
-            margin: 45px auto;
-            padding: 0 20px;
-        }
-
-        .page-heading {
-            margin-bottom: 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 27px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            font-size: 13px;
-            margin: 0;
-        }
-
-        /* UPLOAD CARD */
-
-        .upload-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 17px;
-            padding: 35px;
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
-        }
-
-        .upload-intro {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .upload-icon {
-            width: 75px;
-            height: 75px;
-            margin: 0 auto 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(73, 214, 160, 0.12);
-            border: 1px solid rgba(73, 214, 160, 0.22);
-            border-radius: 20px;
-            color: var(--green);
-            font-size: 35px;
-        }
-
-        .upload-intro h3 {
-            font-size: 22px;
-            font-weight: 800;
-            margin-bottom: 9px;
-        }
-
-        .upload-intro p {
-            color: var(--muted);
-            font-size: 12px;
-            margin: 0;
-        }
-
-        /* FORM */
-
-        .form-label {
-            color: #dce8e7;
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .form-control {
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 13px;
-            border-radius: 9px;
-            font-size: 12px;
-        }
-
-        .form-control:focus {
-            background: var(--panel-light);
-            color: var(--text);
-            border-color: var(--green);
-            box-shadow: 0 0 0 3px rgba(73, 214, 160, 0.09);
-        }
-
-        .form-control::file-selector-button {
-            background: #263e48;
-            color: var(--text);
-            border: none;
-            border-radius: 6px;
-            padding: 7px 12px;
-            margin-right: 12px;
-            font-size: 11px;
-        }
-
-        .form-control::file-selector-button:hover {
-            background: var(--green);
-            color: #09251d;
-        }
-
-        /* CSV INFO */
-
-        .csv-info {
-            background: rgba(73, 214, 160, 0.06);
-            border: 1px solid rgba(73, 214, 160, 0.2);
-            border-radius: 11px;
-            padding: 17px;
-            margin-top: 23px;
-        }
-
-        .csv-info-heading {
-            color: var(--green);
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .csv-columns {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-
-        .csv-column {
-            background: var(--panel-light);
-            color: #c5d8d7;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 7px 11px;
-            font-size: 11px;
-            font-family: monospace;
-        }
-
-        /* UPLOAD BUTTON */
-
-        .btn-upload {
-            background: var(--green);
-            color: #09251d;
-            border: none;
-            width: 100%;
-            padding: 14px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 800;
-            margin-top: 25px;
-            transition: 0.3s;
-        }
-
-        .btn-upload:hover {
-            background: #63e6b4;
-            color: #09251d;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 22px rgba(73, 214, 160, 0.15);
-        }
+        /* TOPBAR */
+        .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 48px; flex-wrap: wrap; }
+        .topbar-title { font-family: 'Instrument Serif', serif; font-size: clamp(42px, 4vw, 64px); font-weight: 400; letter-spacing: -2px; color: #1a3a1a; line-height: 1.0; }
+        .topbar-title em { font-style: italic; color: #2d6a2d; }
+        .topbar-sub { font-size: 16px; color: #6a8a6a; margin-top: 8px; }
 
         /* MESSAGES */
+        .msg { padding: 14px 18px; border-radius: 12px; font-size: 15px; margin-bottom: 24px; }
+        .msg-error { background: rgba(180,40,40,0.08); border: 1px solid rgba(180,40,40,0.2); color: #a03030; }
+        .msg-success { background: rgba(45,106,45,0.08); border: 1px solid rgba(45,106,45,0.2); color: #2d6a2d; }
 
-        .messages-container .alert {
-            font-size: 12px;
-            border-radius: 9px;
-            padding: 12px 15px;
+        /* GRID */
+        .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+
+        /* CARDS */
+        .card { background: #fff; border: 1px solid #e0dcd0; border-radius: 20px; padding: 40px; }
+        .card-title { font-family: 'Instrument Serif', serif; font-size: 32px; font-weight: 400; letter-spacing: -0.5px; color: #1a3a1a; margin-bottom: 8px; }
+        .card-title em { font-style: italic; color: #2d6a2d; }
+        .card-sub { font-size: 16px; color: #6a8a6a; margin-bottom: 36px; line-height: 1.6; }
+
+        /* FILE INPUT */
+        .file-drop {
+            border: 2px dashed #c8d4b0; border-radius: 16px;
+            padding: 56px 24px; text-align: center;
+            cursor: pointer; transition: .2s; margin-bottom: 28px;
+            background: #fafaf6;
         }
+        .file-drop:hover { border-color: #2d6a2d; background: #f4f8f0; }
+        .file-drop input { display: none; }
+        .file-drop-icon { font-size: 40px; margin-bottom: 16px; color: #2d6a2d; }
+        .file-drop-text { font-size: 18px; font-weight: 600; color: #1a3a1a; margin-bottom: 8px; }
+        .file-drop-hint { font-size: 14px; color: #8a9a8a; }
+        .file-name { font-size: 14px; color: #2d6a2d; margin-top: 14px; font-weight: 600; display: none; }
 
-        .alert-error {
-            background: rgba(255, 107, 120, 0.1);
-            border: 1px solid rgba(255, 107, 120, 0.25);
-            color: #ff9ca6;
+        /* COLUMNS */
+        .col-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+        .col-tag { background: #f0ece0; border: 1px solid #d4ccb8; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-family: monospace; color: #2d4a2d; font-weight: 600; }
+
+        /* BUTTON */
+        .btn-upload { width: 100%; padding: 18px; background: #1e4a1e; color: #e8f5e0; border: none; border-radius: 50px; font-size: 17px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: .25s; }
+        .btn-upload:hover { background: #2d6a2d; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(30,74,30,0.2); }
+
+        .btn-import { width: 100%; padding: 16px; background: transparent; color: #2d6a2d; border: 1.5px solid #2d6a2d; border-radius: 50px; font-size: 16px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: .25s; text-decoration: none; display: block; text-align: center; margin-top: 14px; }
+        .btn-import:hover { background: #2d6a2d; color: #e8f5e0; }
+
+        /* REPORT */
+        .report-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 32px; }
+        .report-card { background: #fafaf6; border: 1px solid #e0dcd0; border-radius: 14px; padding: 22px; }
+        .report-label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a9a8a; margin-bottom: 10px; }
+        .report-value { font-family: 'Instrument Serif', serif; font-size: 48px; font-weight: 400; letter-spacing: -1px; line-height: 1; }
+        .c-blue { color: #4a7ae0; } .c-green { color: #2d6a2d; } .c-red { color: #c03030; }
+        .c-yellow { color: #b87a10; } .c-gray { color: #6a8a6a; }
+
+        .report-success { background: rgba(45,106,45,0.07); border: 1px solid rgba(45,106,45,0.2); border-radius: 12px; padding: 18px 22px; font-size: 15px; color: #2d6a2d; margin-top: 20px; font-weight: 500; }
+
+        /* MOBILE */
+        .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3d1a; padding: 14px 20px; align-items: center; justify-content: space-between; }
+        .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px; }
+        .hamburger span { display: block; width: 22px; height: 2px; background: #a8e090; border-radius: 2px; }
+        .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 49; }
+
+        @media(max-width:1100px){ .upload-grid { grid-template-columns: 1fr; } }
+        @media(max-width:1024px){
+            .sidebar { transform: translateX(-100%); transition: transform .3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 90px 24px 40px; }
+            .mobile-bar { display: flex; }
+            .mobile-overlay.open { display: block; }
         }
-
-        .alert-success {
-            background: rgba(73, 214, 160, 0.1);
-            border: 1px solid rgba(73, 214, 160, 0.25);
-            color: var(--green);
-        }
-
-        .alert-info {
-            background: rgba(13, 202, 240, 0.1);
-            border: 1px solid rgba(13, 202, 240, 0.2);
-            color: #8de4f4;
-        }
-
-        /* VALIDATION REPORT */
-
-        .report-section {
-            border-top: 1px solid var(--border);
-            margin-top: 35px;
-            padding-top: 30px;
-        }
-
-        .report-heading {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .report-heading h4 {
-            font-size: 19px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .report-heading p {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .report-card {
-            background: var(--panel-light);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            height: 100%;
-            transition: 0.3s;
-        }
-
-        .report-card:hover {
-            border-color: rgba(73, 214, 160, 0.45);
-            transform: translateY(-3px);
-        }
-
-        .report-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 17px;
-        }
-
-        .report-label {
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .report-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-
-        .report-number {
-            font-size: 27px;
-            font-weight: 800;
-        }
-
-        .report-blue .report-icon {
-            color: #68a9ff;
-            background: rgba(104, 169, 255, 0.12);
-        }
-
-        .report-blue .report-number {
-            color: #68a9ff;
-        }
-
-        .report-green .report-icon {
-            color: var(--green);
-            background: rgba(73, 214, 160, 0.12);
-        }
-
-        .report-green .report-number {
-            color: var(--green);
-        }
-
-        .report-red .report-icon {
-            color: #ff7985;
-            background: rgba(255, 107, 120, 0.12);
-        }
-
-        .report-red .report-number {
-            color: #ff7985;
-        }
-
-        .report-yellow .report-icon {
-            color: #f6c85f;
-            background: rgba(246, 200, 95, 0.12);
-        }
-
-        .report-yellow .report-number {
-            color: #f6c85f;
-        }
-
-        .report-gray .report-icon {
-            color: #aebfc4;
-            background: rgba(174, 191, 196, 0.12);
-        }
-
-        .report-gray .report-number {
-            color: #aebfc4;
-        }
-
-        .success-report {
-            background: rgba(73, 214, 160, 0.09);
-            border: 1px solid rgba(73, 214, 160, 0.25);
-            color: var(--green);
-            border-radius: 10px;
-            padding: 15px;
-            font-size: 12px;
-            margin-top: 25px;
-        }
-
-        /* FOOTER */
-
-        .footer {
-            text-align: center;
-            color: #71878e;
-            font-size: 11px;
-            padding: 25px;
-            margin-top: 40px;
-            border-top: 1px solid var(--border);
-        }
-
-        @media (max-width: 600px) {
-            .topbar {
-                padding: 14px 18px;
-            }
-
-            .brand-name {
-                font-size: 17px;
-            }
-
-            .brand-subtitle {
-                font-size: 9px;
-            }
-
-            .btn-dashboard {
-                font-size: 10px;
-                padding: 9px 11px;
-            }
-
-            .main-container {
-                margin: 30px auto;
-            }
-
-            .upload-card {
-                padding: 23px 18px;
-            }
-
-            .page-heading h2 {
-                font-size: 23px;
-            }
+        @media(max-width:576px){
+            .main { padding: 80px 16px 32px; }
+            .card { padding: 24px 20px; }
+            .report-grid { grid-template-columns: 1fr 1fr; }
         }
     </style>
 </head>
-
 <body>
 
-<!-- HEADER -->
+<div class="mobile-bar">
+    <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+        <svg width="32" height="32" viewBox="0 0 42 42" fill="none">
+            <circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/>
+            <ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/>
+            <line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/>
+            <path d="M5 15 Q21 18 37 15" stroke="#a8e090" stroke-width="1" fill="none"/>
+            <path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/>
+        </svg>
+        <span style="font-family:'Instrument Serif',serif; font-size:17px; color:#e8f5e0;">EARTH<em style="font-style:italic;color:#a8e090;">Scape</em></span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+</div>
 
-<header class="topbar">
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-    <div class="brand">
-
-        <div class="brand-icon">
-            <i class="bi bi-globe-americas"></i>
-        </div>
-
-        <div>
-            <div class="brand-name">
-                Earth<span>Scape</span>
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:11px;">
+            <svg width="38" height="38" viewBox="0 0 42 42" fill="none">
+                <circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/>
+                <ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/>
+                <line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/>
+                <path d="M5 15 Q21 18 37 15" stroke="#a8e090" stroke-width="1" fill="none"/>
+                <path d="M5 27 Q21 24 37 27" stroke="#a8e090" stroke-width="1" fill="none"/>
+                <path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/>
+            </svg>
+            <div style="display:flex; flex-direction:column; justify-content:center; line-height:1.2;">
+                <span style="font-family:'Instrument Serif',serif; font-size:18px; font-weight:400; color:#e8f5e0; letter-spacing:1px;">EARTH</span>
+                <span style="font-family:'Instrument Serif',serif; font-size:18px; font-style:italic; color:#a8e090; letter-spacing:0.5px; margin-top:-1px;">Scape</span>
             </div>
-
-            <div class="brand-subtitle">
-                Climate Intelligence System
-            </div>
-        </div>
-
+        </a>
     </div>
 
+    <div class="nav-label">Main</div>
+    <a href="/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
 
-    <!-- CONDITIONAL DASHBOARD BUTTON -->
+    <div class="nav-label">Climate</div>
+    <a href="/upload/" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Data</a>
+    <a href="/upload/records/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Climate Records</a>
+    <a href="/dashboard/analytics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Data Analytics</a>
+    <a href="/dashboard/prediction/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Predictions</a>
+
+    <div class="nav-label">System</div>
+    <a href="/dashboard/alerts/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Alerts</a>
+    <a href="/dashboard/feedback/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Feedback</a>
 
     {% if request.user.is_superuser %}
-
-        <a href="{% url 'admin_dashboard' %}" class="btn-dashboard">
-            <i class="bi bi-grid-1x2-fill me-1"></i>
-            Dashboard
-        </a>
-
-    {% else %}
-
-        <a href="{% url 'dashboard' %}" class="btn-dashboard">
-            <i class="bi bi-grid-1x2-fill me-1"></i>
-            Dashboard
-        </a>
-
+    <div class="nav-label">Admin</div>
+    <a href="/admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Panel</a>
+    <a href="{% url 'user_management' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>User Management</a>
     {% endif %}
 
-</header>
+    <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(168,224,144,0.15);border:1.5px solid rgba(168,224,144,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8e090" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div style="min-width:0;"><div style="font-size:16px;color:#e8f5e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:serif;">{{ request.user.username }}</div><div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:2px;">{% if request.user.is_superuser %}Admin{% else %}Analyst{% endif %}</div></div>
+        </div>
+        <a href="{% url 'logout' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+    </div>
+</aside>
 
-
-<!-- MAIN CONTENT -->
-
-<main class="container main-container">
-
-    <div class="page-heading">
-
-        <h2>
-            <i class="bi bi-cloud-arrow-up-fill me-2"
-               style="color: var(--green);"></i>
-            Upload Climate Data
-        </h2>
-
-        <p>
-            Import, validate and store environmental datasets in EarthScape.
-        </p>
-
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="topbar-title">Upload <em>Climate Data</em></div>
+            <div class="topbar-sub">Import, validate and store environmental datasets</div>
+        </div>
     </div>
 
+    {% if messages %}
+        {% for message in messages %}
+            <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
 
-    <div class="upload-card">
-
-        <!-- INTRO -->
-
-        <div class="upload-intro">
-
-            <div class="upload-icon">
-                <i class="bi bi-cloud-arrow-up"></i>
-            </div>
-
-            <h3>Upload Your Dataset</h3>
-
-            <p>
-                Select a CSV file to begin climate data validation and processing.
-            </p>
-
-        </div>
-
-
-        <!-- DJANGO MESSAGES -->
-
-
-
+    <div class="upload-grid">
 
         <!-- UPLOAD FORM -->
+        <div class="card">
+            <div class="card-title">Upload <em>Dataset</em></div>
+            <div class="card-sub">Select a CSV file to begin validation and import into EarthScape.</div>
 
-        <form method="POST" enctype="multipart/form-data">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="file-drop" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" name="climate_file" accept=".csv" required onchange="showFileName(this)">
+                    <div class="file-drop-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div class="file-drop-text">Click to select CSV file</div>
+                    <div class="file-drop-hint">Only .csv files accepted</div>
+                    <div class="file-name" id="fileName"></div>
+                </div>
 
-            {% csrf_token %}
+                <div style="margin-bottom:24px;">
+                    <div style="font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#8a9a8a; margin-bottom:12px;">Required Columns</div>
+                    <div class="col-tags">
+                        <span class="col-tag">date</span>
+                        <span class="col-tag">location</span>
+                        <span class="col-tag">temperature</span>
+                        <span class="col-tag">humidity</span>
+                        <span class="col-tag">co2</span>
+                    </div>
+                </div>
 
-            <div class="mb-3">
+                <button type="submit" class="btn-upload">Upload & Validate →</button>
+            </form>
 
-                <label class="form-label">
-                    <i class="bi bi-file-earmark-spreadsheet me-2"
-                       style="color: var(--green);"></i>
-                    Select CSV File
-                </label>
+            <a href="{% url 'import_sample_dataset' %}" class="btn-import">Import Sample Dataset</a>
+        </div>
 
-                <input type="file"
-                       name="climate_file"
-                       class="form-control"
-                       accept=".csv"
-                       required>
-
+        <!-- INFO + REPORT -->
+        <div>
+            <div class="card" style="margin-bottom:24px;">
+                <div class="card-title">Data <em>Guidelines</em></div>
+                <div class="card-sub">Follow these rules for successful import.</div>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div style="display:flex; gap:14px; align-items:flex-start;">
+                        <div style="width:9px;height:9px;background:#2d6a2d;border-radius:50%;flex-shrink:0;margin-top:7px;"></div>
+                        <div><div style="font-size:16px;font-weight:600;color:#1a3a1a;margin-bottom:4px;">Date Format</div><div style="font-size:14px;color:#6a8a6a;">YYYY-MM-DD format required</div></div>
+                    </div>
+                    <div style="display:flex; gap:14px; align-items:flex-start;">
+                        <div style="width:9px;height:9px;background:#2d6a2d;border-radius:50%;flex-shrink:0;margin-top:7px;"></div>
+                        <div><div style="font-size:16px;font-weight:600;color:#1a3a1a;margin-bottom:4px;">Temperature</div><div style="font-size:14px;color:#6a8a6a;">Valid range: -90°C to 60°C</div></div>
+                    </div>
+                    <div style="display:flex; gap:14px; align-items:flex-start;">
+                        <div style="width:9px;height:9px;background:#2d6a2d;border-radius:50%;flex-shrink:0;margin-top:7px;"></div>
+                        <div><div style="font-size:16px;font-weight:600;color:#1a3a1a;margin-bottom:4px;">Humidity</div><div style="font-size:14px;color:#6a8a6a;">Valid range: 0% to 100%</div></div>
+                    </div>
+                    <div style="display:flex; gap:14px; align-items:flex-start;">
+                        <div style="width:9px;height:9px;background:#2d6a2d;border-radius:50%;flex-shrink:0;margin-top:7px;"></div>
+                        <div><div style="font-size:16px;font-weight:600;color:#1a3a1a;margin-bottom:4px;">CO₂</div><div style="font-size:14px;color:#6a8a6a;">Valid range: 0 to 100,000 ppm</div></div>
+                    </div>
+                </div>
             </div>
 
-
-            <!-- REQUIRED CSV COLUMNS -->
-
-            <div class="csv-info">
-
-                <div class="csv-info-heading">
-                    <i class="bi bi-info-circle-fill me-2"></i>
-                    Required CSV Columns
+            {% if validation_report %}
+            <div class="card">
+                <div class="card-title">Validation <em>Report</em></div>
+                <div class="card-sub">Dataset processing results</div>
+                <div class="report-grid">
+                    <div class="report-card">
+                        <div class="report-label">Total</div>
+                        <div class="report-value c-blue">{{ validation_report.total_records }}</div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-label">Valid</div>
+                        <div class="report-value c-green">{{ validation_report.valid_records }}</div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-label">Invalid</div>
+                        <div class="report-value c-red">{{ validation_report.invalid_records }}</div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-label">Duplicates</div>
+                        <div class="report-value c-yellow">{{ validation_report.duplicate_records }}</div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-label">Missing</div>
+                        <div class="report-value c-red">{{ validation_report.missing_values }}</div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-label">Rejected</div>
+                        <div class="report-value c-gray">{{ validation_report.rejected_records }}</div>
+                    </div>
                 </div>
-
-                <div class="csv-columns">
-
-                    <span class="csv-column">date</span>
-                    <span class="csv-column">location</span>
-                    <span class="csv-column">temperature</span>
-                    <span class="csv-column">humidity</span>
-                    <span class="csv-column">co2</span>
-
-                </div>
-
+                <div class="report-success">✓ Validation complete — valid records saved to MongoDB.</div>
             </div>
-
-
-            <button type="submit" class="btn-upload">
-
-                <i class="bi bi-cloud-upload-fill me-2"></i>
-                Upload & Validate Dataset
-
-            </button>
-
-        </form>
-
-
-        <!-- VALIDATION REPORT -->
-
-        {% if validation_report %}
-
-            <div class="report-section">
-
-                <div class="report-heading">
-
-                    <h4>
-                        <i class="bi bi-clipboard-data-fill me-2"
-                           style="color: var(--green);"></i>
-                        Climate Data Quality Report
-                    </h4>
-
-                    <p>
-                        Dataset validation and processing results
-                    </p>
-
-                </div>
-
-
-                <div class="row g-3">
-
-                    <!-- TOTAL RECORDS -->
-
-                    <div class="col-md-6">
-
-                        <div class="report-card report-blue">
-
-                            <div class="report-top">
-
-                                <span class="report-label">
-                                    Total Records
-                                </span>
-
-                                <span class="report-icon">
-                                    <i class="bi bi-database"></i>
-                                </span>
-
-                            </div>
-
-                            <div class="report-number">
-                                {{ validation_report.total_records }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- VALID RECORDS -->
-
-                    <div class="col-md-6">
-
-                        <div class="report-card report-green">
-
-                            <div class="report-top">
-
-                                <span class="report-label">
-                                    Valid Records
-                                </span>
-
-                                <span class="report-icon">
-                                    <i class="bi bi-check-circle"></i>
-                                </span>
-
-                            </div>
-
-                            <div class="report-number">
-                                {{ validation_report.valid_records }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- INVALID RECORDS -->
-
-                    <div class="col-md-6">
-
-                        <div class="report-card report-red">
-
-                            <div class="report-top">
-
-                                <span class="report-label">
-                                    Invalid Records
-                                </span>
-
-                                <span class="report-icon">
-                                    <i class="bi bi-exclamation-circle"></i>
-                                </span>
-
-                            </div>
-
-                            <div class="report-number">
-                                {{ validation_report.invalid_records }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- DUPLICATE RECORDS -->
-
-                    <div class="col-md-6">
-
-                        <div class="report-card report-yellow">
-
-                            <div class="report-top">
-
-                                <span class="report-label">
-                                    Duplicate Records
-                                </span>
-
-                                <span class="report-icon">
-                                    <i class="bi bi-files"></i>
-                                </span>
-
-                            </div>
-
-                            <div class="report-number">
-                                {{ validation_report.duplicate_records }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- MISSING VALUES -->
-
-                    <div class="col-md-6">
-
-                        <div class="report-card report-red">
-
-                            <div class="report-top">
-
-                                <span class="report-label">
-                                    Missing Values
-                                </span>
-
-                                <span class="report-icon">
-                                    <i class="bi bi-database-exclamation"></i>
-                                </span>
-
-                            </div>
-
-                            <div class="report-number">
-                                {{ validation_report.missing_values }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- REJECTED RECORDS -->
-
-                    <div class="col-md-6">
-
-                        <div class="report-card report-gray">
-
-                            <div class="report-top">
-
-                                <span class="report-label">
-                                    Rejected Records
-                                </span>
-
-                                <span class="report-icon">
-                                    <i class="bi bi-x-octagon"></i>
-                                </span>
-
-                            </div>
-
-                            <div class="report-number">
-                                {{ validation_report.rejected_records }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="success-report">
-
-                    <i class="bi bi-check-circle-fill me-2"></i>
-
-                    <strong>Validation completed!</strong>
-
-                    Your valid climate records have been saved to MongoDB.
-
-                </div>
-
-            </div>
-
-        {% endif %}
+            {% endif %}
+        </div>
 
     </div>
-
 </main>
 
-
-<!-- FOOTER -->
-
-<footer class="footer">
-
-    © 2026 EarthScape Climate Agency. All rights reserved.
-
-</footer>
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+<script>
+    function toggleSidebar(){
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+    function showFileName(input){
+        const el = document.getElementById('fileName');
+        if(input.files.length > 0){
+            el.textContent = '✓ ' + input.files[0].name;
+            el.style.display = 'block';
+        }
+    }
+</script>
 </body>
 </html>
+

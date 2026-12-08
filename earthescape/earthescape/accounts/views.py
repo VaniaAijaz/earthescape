@@ -17,7 +17,7 @@ def login_view(request):
         if request.user.is_superuser:
             return redirect("/admin/")
 
-        return redirect("/")
+        return redirect("/dashboard/")
 
     if request.method == "POST":
 
@@ -38,7 +38,7 @@ def login_view(request):
 
             elif user.groups.filter(name="Analyst").exists():
                 login(request, user)
-                return redirect("/")
+                return redirect("/dashboard/")
 
             else:
                 messages.error(
@@ -112,7 +112,7 @@ def logout_view(request):
 def register_view(request):
 
     if request.user.is_authenticated:
-        return redirect("/")
+        return redirect("/dashboard/")
 
     if request.method == "POST":
 
