@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarthScape | Predictions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f4f0e8; color: #1a2e1a; display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: 280px; min-width: 280px; background: #1a3d1a; min-height: 100vh; display: flex; flex-direction: column; padding: 36px 22px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; overflow-y: auto; }
+        .sidebar-logo { margin-bottom: 44px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #5a8a5a; padding: 0 10px; margin: 28px 0 10px; }
+        .sidebar a { display: flex; align-items: center; gap: 14px; color: #9abf9a; text-decoration: none; padding: 14px 14px; border-radius: 10px; font-size: 20px; font-weight: 400; font-family: 'Instrument Serif', serif; letter-spacing: 0.3px; transition: .2s; margin-bottom: 3px; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.09); color: #e8f5e0; }
+        .sidebar a.active { color: #c8f090; background: rgba(200,240,144,0.1); }
+        .sidebar a svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.8; }
+        .sidebar-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+        /* MAIN */
+        .main { margin-left: 280px; flex: 1; padding: 48px 56px; min-width: 0; }
+
+        /* TOPBAR */
+        .topbar { margin-bottom: 48px; }
+        .topbar-title { font-family: 'Instrument Serif', serif; font-size: clamp(42px, 4vw, 64px); font-weight: 400; letter-spacing: -2px; color: #1a3a1a; line-height: 1.0; }
+        .topbar-title em { font-style: italic; color: #2d6a2d; }
+        .topbar-sub { font-size: 16px; color: #6a8a6a; margin-top: 8px; }
+
+        /* GRID */
+        .pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+
+        /* CARD */
+        .card { background: #fff; border: 1px solid #e0dcd0; border-radius: 20px; padding: 40px; }
+        .card-title { font-family: 'Instrument Serif', serif; font-size: 32px; font-weight: 400; letter-spacing: -0.5px; color: #1a3a1a; margin-bottom: 8px; }
+        .card-title em { font-style: italic; color: #2d6a2d; }
+        .card-sub { font-size: 16px; color: #6a8a6a; margin-bottom: 36px; line-height: 1.6; }
+
+        /* FORM */
+        .field { margin-bottom: 24px; }
+        .field label { display: block; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6a8a6a; margin-bottom: 10px; }
+        .field select, .field input[type="date"] { width: 100%; padding: 16px 20px; background: #fafaf6; border: 1.5px solid #d4ccb8; border-radius: 14px; font-size: 17px; color: #1a3a1a; font-family: 'Inter', sans-serif; outline: none; transition: border-color .2s; appearance: none; cursor: pointer; }
+        .field select:focus, .field input[type="date"]:focus { border-color: #2d6a2d; box-shadow: 0 0 0 3px rgba(45,106,45,0.08); }
+        .btn-predict { width: 100%; padding: 18px; background: #1e4a1e; color: #e8f5e0; border: none; border-radius: 50px; font-size: 17px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: .25s; margin-top: 8px; }
+        .btn-predict:hover { background: #2d6a2d; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(30,74,30,0.2); }
+
+        /* ERROR */
+        .error-box { background: rgba(180,40,40,0.07); border: 1px solid rgba(180,40,40,0.2); border-radius: 14px; padding: 18px 22px; font-size: 16px; color: #a03030; margin-bottom: 24px; }
+
+        /* RESULT */
+        .result-card { background: #1a3d1a; border-radius: 20px; padding: 44px; text-align: center; position: relative; overflow: hidden; }
+        .result-card::before { content:""; position:absolute; width:300px; height:300px; background:radial-gradient(circle,rgba(168,224,144,0.08),transparent 70%); top:-80px; right:-80px; }
+        .result-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #5a8a5a; margin-bottom: 20px; }
+        .result-city { font-family: 'Instrument Serif', serif; font-size: 22px; color: #9abf9a; margin-bottom: 8px; font-style: italic; }
+        .result-date { font-size: 15px; color: #5a8a5a; margin-bottom: 32px; }
+        .result-temp { font-family: 'Instrument Serif', serif; font-size: 100px; font-weight: 400; letter-spacing: -4px; color: #a8e090; line-height: 1; margin-bottom: 8px; }
+        .result-unit { font-size: 36px; color: #7aaa7a; }
+        .result-label { font-size: 15px; color: #5a8a5a; margin-top: 16px; }
+
+        /* INFO CARD */
+        .info-list { display: flex; flex-direction: column; gap: 18px; }
+        .info-item { display: flex; gap: 16px; align-items: flex-start; }
+        .info-dot { width: 10px; height: 10px; background: #2d6a2d; border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
+        .info-item-title { font-size: 16px; font-weight: 600; color: #1a3a1a; margin-bottom: 4px; }
+        .info-item-desc { font-size: 14px; color: #6a8a6a; line-height: 1.6; }
+
+        /* HOW IT WORKS */
+        .steps { display: flex; flex-direction: column; gap: 0; margin-top: 32px; }
+        .step { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid #e0dcd0; }
+        .step:first-child { border-top: 1px solid #e0dcd0; }
+        .step-num { font-family: 'Instrument Serif', serif; font-size: 32px; color: #c8d4b0; min-width: 40px; line-height: 1; }
+        .step-title { font-size: 16px; font-weight: 600; color: #1a3a1a; margin-bottom: 4px; }
+        .step-desc { font-size: 14px; color: #6a8a6a; line-height: 1.6; }
+
+        /* MOBILE */
+        .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3d1a; padding: 14px 20px; align-items: center; justify-content: space-between; }
+        .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px; }
+        .hamburger span { display: block; width: 22px; height: 2px; background: #a8e090; border-radius: 2px; }
+        .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 49; }
+
+        @media(max-width:1024px){ .sidebar { transform: translateX(-100%); transition: transform .3s; } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; padding: 90px 24px 40px; } .mobile-bar { display: flex; } .mobile-overlay.open { display: block; } .pred-grid { grid-template-columns: 1fr; } }
+        @media(max-width:576px){ .main { padding: 80px 16px 32px; } .card { padding: 28px 20px; } .result-temp { font-size: 80px; } }
+    </style>
+</head>
+<body>
+
+<div class="mobile-bar">
+    <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+        <svg width="32" height="32" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+        <span style="font-family:'Instrument Serif',serif; font-size:17px; color:#e8f5e0;">EARTH<em style="font-style:italic;color:#a8e090;">Scape</em></span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+</div>
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <a href="/dashboard/" style="text-decoration:none; display:flex; align-items:center; gap:11px;">
+            <svg width="38" height="38" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17" stroke="#a8e090" stroke-width="1.8" fill="none"/><ellipse cx="21" cy="21" rx="7.5" ry="17" stroke="#a8e090" stroke-width="1.3" fill="none"/><line x1="4" y1="21" x2="38" y2="21" stroke="#a8e090" stroke-width="1.3"/><path d="M5 15 Q21 18 37 15" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M5 27 Q21 24 37 27" stroke="#a8e090" stroke-width="1" fill="none"/><path d="M30 7 Q38 7 36 16 Q30 13 30 7Z" fill="#c8f090" opacity="0.9"/></svg>
+            <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.2;">
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;color:#e8f5e0;letter-spacing:1px;">EARTH</span>
+                <span style="font-family:'Instrument Serif',serif;font-size:18px;font-style:italic;color:#a8e090;letter-spacing:0.5px;margin-top:-1px;">Scape</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="nav-label">Main</div>
+    <a href="/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+
+    <div class="nav-label">Climate</div>
+    <a href="/upload/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Data</a>
+    <a href="/upload/records/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Climate Records</a>
+    <a href="/dashboard/analytics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Data Analytics</a>
+    <a href="/dashboard/prediction/" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Predictions</a>
+
+    <div class="nav-label">System</div>
+    <a href="/dashboard/alerts/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Alerts</a>
+    <a href="/dashboard/feedback/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Feedback</a>
+
+    {% if request.user.is_superuser %}
+    <div class="nav-label">Admin</div>
+    <a href="/admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Panel</a>
+    <a href="{% url 'user_management' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>User Management</a>
+    {% endif %}
+
+    <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(168,224,144,0.15);border:1.5px solid rgba(168,224,144,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8e090" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div style="min-width:0;"><div style="font-size:16px;color:#e8f5e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:serif;">{{ request.user.username }}</div><div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:2px;">{% if request.user.is_superuser %}Admin{% else %}Analyst{% endif %}</div></div>
+        </div>
+        <a href="{% url 'logout' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+    </div>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div class="topbar-title">Temperature <em>Prediction</em></div>
+        <div class="topbar-sub">ML-powered forecast using Linear Regression — up to 7 days ahead</div>
+    </div>
+
+    <div class="pred-grid">
+
+        <!-- FORM -->
+        <div>
+            <div class="card">
+                <div class="card-title">Run <em>Forecast</em></div>
+                <div class="card-sub">Select a city and future date to get a temperature prediction.</div>
+
+                {% if error %}
+                <div class="error-box">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label>Select City</label>
+                        <select name="location">
+                            <option value="">— Choose a city —</option>
+                            {% for city in city_list %}
+                                <option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Prediction Date</label>
+                        <input type="date" name="prediction_date" value="{{ selected_date|default:'' }}">
+                    </div>
+                    <button type="submit" class="btn-predict">Predict Temperature →</button>
+                </form>
+            </div>
+
+            <!-- HOW IT WORKS -->
+            <div class="card" style="margin-top:24px;">
+                <div class="card-title">How It <em>Works</em></div>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-num">01</div>
+                        <div><div class="step-title">Historical Training</div><div class="step-desc">A Linear Regression model is trained on your uploaded climate records per city.</div></div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">02</div>
+                        <div><div class="step-title">Date to Number</div><div class="step-desc">The selected date is converted to a day number relative to the training start date.</div></div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">03</div>
+                        <div><div class="step-title">Forecast Output</div><div class="step-desc">The model predicts the expected temperature for that future day, limited to 7 days ahead from today.</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT + INFO -->
+        <div>
+            {% if prediction %}
+            <div class="result-card" style="margin-bottom:24px;">
+                <div class="result-eyebrow">Forecast Result</div>
+                <div class="result-city">{{ selected_city }}</div>
+                <div class="result-date">{{ selected_date }}</div>
+                <div class="result-temp">{{ prediction }}<span class="result-unit">°C</span></div>
+                <div class="result-label">Predicted Temperature</div>
+            </div>
+            {% endif %}
+
+            <div class="card">
+                <div class="card-title">Model <em>Details</em></div>
+                <div class="card-sub" style="margin-bottom:24px;">What powers this prediction engine.</div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <div class="info-dot"></div>
+                        <div><div class="info-item-title">Algorithm</div><div class="info-item-desc">Linear Regression — scikit-learn</div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-dot"></div>
+                        <div><div class="info-item-title">Per-City Models</div><div class="info-item-desc">Separate model trained on the fly for every city with uploaded data</div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-dot"></div>
+                        <div><div class="info-item-title">Forecast Window</div><div class="info-item-desc">Maximum 7 days ahead from today</div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-dot"></div>
+                        <div><div class="info-item-title">Minimum Data</div><div class="info-item-desc">At least 10 records with 7 unique dates required per city</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    function toggleSidebar(){
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+</script>
+</body>
+</html>

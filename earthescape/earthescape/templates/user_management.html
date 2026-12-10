@@ -139,7 +139,7 @@
 
     <div class="topbar">
         <div class="topbar-title">User <em>Management</em></div>
-        <div class="topbar-sub">Create, activate, deactivate and delete analyst accounts</div>
+        <div class="topbar-sub">Create analysts, and manage all analyst and normal user accounts</div>
     </div>
 
     {% if messages %}
@@ -223,6 +223,63 @@
             {% endif %}
         </div>
 
+    </div>
+
+    <!-- NORMAL USERS TABLE (full width) -->
+    <div class="card" style="margin-top:28px;">
+        <div class="card-title">Normal <em>User Accounts</em></div>
+        <div class="card-sub" style="margin-bottom:24px;">
+            All registered normal users (read-only dashboard). Activate, deactivate or delete their accounts here.
+        </div>
+
+        {% if normal_users %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in normal_users %}
+                    <tr>
+                        <td class="td-name">{{ member.username }}</td>
+                        <td>{{ member.get_full_name|default:"—" }}</td>
+                        <td>{{ member.email|default:"—" }}</td>
+                        <td>
+                            <span class="status-badge {% if member.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                {% if member.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <form method="POST" action="{% url 'toggle_user_status' member.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-toggle {% if member.is_active %}btn-deactivate{% else %}btn-activate{% endif %}">
+                                        {% if member.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'delete_user' member.id %}" onsubmit="return confirm('Delete {{ member.username }}?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-del">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-title">No normal users yet</div>
+            <div class="empty-sub">Users who register with the "user" role on the registration page will appear here.</div>
+        </div>
+        {% endif %}
     </div>
 </main>
 

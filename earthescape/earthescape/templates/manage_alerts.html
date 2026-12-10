@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}EarthScape | Manage Alerts{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Manage Climate Alerts</h2>
+            <p class="text-muted mb-0">Total Alerts: {{ total_alerts }} &nbsp;|&nbsp; Critical: {{ critical_count }} &nbsp;|&nbsp; Warning: {{ warning_count }}</p>
+        </div>
+        <div>
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <select name="severity" class="form-select">
+                <option value="">All Severities</option>
+                <option value="Critical" {% if selected_severity == 'Critical' %}selected{% endif %}>Critical</option>
+                <option value="Warning" {% if selected_severity == 'Warning' %}selected{% endif %}>Warning</option>
+                <option value="Info" {% if selected_severity == 'Info' %}selected{% endif %}>Info</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-success">Filter</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle bg-white">
+            <thead class="table-dark">
+                <tr>
+                    <th>Location</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Temp (°C)</th>
+                    <th>Humidity (%)</th>
+                    <th>CO₂ (ppm)</th>
+                    <th>Message</th>
+                    <th>Detected At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.location }}</td>
+                    <td>{{ alert.alert_type }}</td>
+                    <td>
+                        {% if alert.severity == 'Critical' %}
+                            <span class="badge bg-danger">{{ alert.severity }}</span>
+                        {% elif alert.severity == 'Warning' %}
+                            <span class="badge bg-warning text-dark">{{ alert.severity }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ alert.severity }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ alert.temperature }}</td>
+                    <td>{{ alert.humidity }}</td>
+                    <td>{{ alert.co2 }}</td>
+                    <td>{{ alert.message }}</td>
+                    <td>{{ alert.detected_at }}</td>
+                    <td>
+                        <form method="post" action="{% url 'delete_alert' alert.id %}" onsubmit="return confirm('Delete this alert?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center text-muted">No alerts found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

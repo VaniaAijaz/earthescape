@@ -185,6 +185,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         User Management
     </a>
+    <a href="{% url 'manage_alerts' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Manage Alerts
+    </a>
     {% endif %}
 
     <div class="sidebar-footer">
@@ -286,11 +290,23 @@
     const cfg = { responsive:true, displayModeBar:false };
 
     Plotly.newPlot("temperatureChart",
-        Object.keys(cities).map((city,i) => ({
-            x:dates, y:cities[city].temperatures, name:city, type:"bar",
-            marker:{ color:colors[i%colors.length] },
-            hovertemplate: city+"<br>%{x}<br>%{y}°C<extra></extra>"
-        })),
+        Object.keys(cities).map((city,i) => {
+            const temps = cities[city].temperatures || [];
+            // Only include dates where this city actually has data
+            const pts = [];
+            for (let j = 0; j < dates.length; j++) {
+                if (temps[j] !== null && temps[j] !== undefined) {
+                    pts.push([dates[j], temps[j]]);
+                }
+            }
+            return {
+                x: pts.map(p => p[0]),
+                y: pts.map(p => p[1]),
+                name: city, type: "bar",
+                marker: { color: colors[i % colors.length] },
+                hovertemplate: city + "<br>%{x}<br>%{y}°C<extra></extra>"
+            };
+        }),
         { ...layout, barmode:"group",
           xaxis:{...layout.xaxis,title:"Date"},
           yaxis:{...layout.yaxis,title:"°C"},

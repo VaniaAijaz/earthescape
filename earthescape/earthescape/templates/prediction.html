@@ -48,6 +48,20 @@
         /* ERROR */
         .error-box { background: rgba(180,40,40,0.07); border: 1px solid rgba(180,40,40,0.2); border-radius: 14px; padding: 18px 22px; font-size: 16px; color: #a03030; margin-bottom: 24px; }
 
+        /* STALENESS WARNING */
+        .warn-box { background: rgba(200,140,20,0.08); border: 1px solid rgba(200,140,20,0.35); border-radius: 14px; padding: 18px 22px; font-size: 15px; color: #8a6410; line-height: 1.6; margin-bottom: 24px; }
+        .warn-box.severe { background: rgba(180,40,40,0.07); border: 1px solid rgba(180,40,40,0.25); color: #a03030; }
+
+        /* RESULT META */
+        .result-meta { display: flex; justify-content: center; gap: 36px; margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.12); flex-wrap: wrap; }
+        .result-meta-item { text-align: center; }
+        .result-meta-value { font-size: 18px; font-weight: 600; color: #c8f090; }
+        .result-meta-label { font-size: 12px; color: #5a8a5a; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+        /* BACKTEST + NOTICE */
+        .backtest-box { background: #fff; border: 1px solid #e0dcd0; border-radius: 14px; padding: 18px 22px; font-size: 15px; color: #3a5a3a; margin-bottom: 24px; }
+        .notice-box { background: rgba(90,120,90,0.08); border: 1px dashed #b0b8a0; border-radius: 14px; padding: 18px 22px; font-size: 13.5px; color: #5a7a5a; line-height: 1.7; }
+
         /* RESULT */
         .result-card { background: #1a3d1a; border-radius: 20px; padding: 44px; text-align: center; position: relative; overflow: hidden; }
         .result-card::before { content:""; position:absolute; width:300px; height:300px; background:radial-gradient(circle,rgba(168,224,144,0.08),transparent 70%); top:-80px; right:-80px; }
@@ -137,7 +151,7 @@
 
     <div class="topbar">
         <div class="topbar-title">Temperature <em>Prediction</em></div>
-        <div class="topbar-sub">ML-powered forecast using Linear Regression — up to 7 days ahead</div>
+        <div class="topbar-sub">Statistical estimate from your uploaded historical records — up to 7 days ahead</div>
     </div>
 
     <div class="pred-grid">
@@ -177,15 +191,15 @@
                 <div class="steps">
                     <div class="step">
                         <div class="step-num">01</div>
-                        <div><div class="step-title">Historical Training</div><div class="step-desc">A Linear Regression model is trained on your uploaded climate records per city.</div></div>
+                        <div><div class="step-title">Recent Observations</div><div class="step-desc">The latest 3–7 daily temperature readings for the selected city are averaged (persistence).</div></div>
                     </div>
                     <div class="step">
                         <div class="step-num">02</div>
-                        <div><div class="step-title">Date to Number</div><div class="step-desc">The selected date is converted to a day number relative to the training start date.</div></div>
+                        <div><div class="step-title">Climatology Blend</div><div class="step-desc">The recent average is blended with the city's overall mean, weighted by how much history exists. No trend is extrapolated.</div></div>
                     </div>
                     <div class="step">
                         <div class="step-num">03</div>
-                        <div><div class="step-title">Forecast Output</div><div class="step-desc">The model predicts the expected temperature for that future day, limited to 7 days ahead.</div></div>
+                        <div><div class="step-title">Freshness Check</div><div class="step-desc">If the latest observation is stale, you are warned — the estimate is not presented as a reliable forecast.</div></div>
                     </div>
                 </div>
             </div>
@@ -195,34 +209,63 @@
         <div>
             {% if prediction %}
             <div class="result-card" style="margin-bottom:24px;">
-                <div class="result-eyebrow">Forecast Result</div>
+                <div class="result-eyebrow">Estimate Result</div>
                 <div class="result-city">{{ selected_city }}</div>
                 <div class="result-date">{{ selected_date }}</div>
                 <div class="result-temp">{{ prediction }}<span class="result-unit">°C</span></div>
-                <div class="result-label">Predicted Temperature</div>
+                <div class="result-label">Estimated Temperature (statistical, not a weather forecast)</div>
+                <div class="result-meta">
+                    <div class="result-meta-item">
+                        <div class="result-meta-value">{{ records_used }}</div>
+                        <div class="result-meta-label">Days of History</div>
+                    </div>
+                    <div class="result-meta-item">
+                        <div class="result-meta-value">{{ last_observation_date }}</div>
+                        <div class="result-meta-label">Last Observation</div>
+                    </div>
+                    <div class="result-meta-item">
+                        <div class="result-meta-value">{{ data_age_days }}</div>
+                        <div class="result-meta-label">Data Age (days)</div>
+                    </div>
+                </div>
             </div>
+
+            {% if staleness_warning %}
+            <div class="warn-box {% if staleness_severe %}severe{% endif %}">{{ staleness_warning }}</div>
+            {% endif %}
+
+            {% if backtest_mae %}
+            <div class="backtest-box">
+                <strong>Out-of-sample accuracy (walk-forward backtest):</strong><br>
+                Mean Absolute Error ≈ {{ backtest_mae }} °C, measured on {{ backtest_points }} held-out day(s).
+                This error is computed on data the estimate never saw — not training accuracy.
+            </div>
+            {% endif %}
             {% endif %}
 
             <div class="card">
                 <div class="card-title">Model <em>Details</em></div>
-                <div class="card-sub" style="margin-bottom:24px;">What powers this prediction engine.</div>
+                <div class="card-sub" style="margin-bottom:24px;">What powers this estimation engine.</div>
                 <div class="info-list">
                     <div class="info-item">
                         <div class="info-dot"></div>
-                        <div><div class="info-item-title">Algorithm</div><div class="info-item-desc">Linear Regression — scikit-learn</div></div>
+                        <div><div class="info-item-title">Method</div><div class="info-item-desc">Persistence / climatology blend — mean of the latest 3–7 daily readings, damped toward the city's overall mean</div></div>
                     </div>
                     <div class="info-item">
                         <div class="info-dot"></div>
-                        <div><div class="info-item-title">Per-City Models</div><div class="info-item-desc">Separate model trained for Karachi, Lahore and Islamabad</div></div>
+                        <div><div class="info-item-title">Per-City Estimates</div><div class="info-item-desc">Each city is estimated from its own uploaded records</div></div>
                     </div>
                     <div class="info-item">
                         <div class="info-dot"></div>
-                        <div><div class="info-item-title">Forecast Window</div><div class="info-item-desc">Maximum 7 days beyond the latest available data</div></div>
+                        <div><div class="info-item-title">Forecast Window</div><div class="info-item-desc">Maximum 7 days ahead from today</div></div>
                     </div>
                     <div class="info-item">
                         <div class="info-dot"></div>
-                        <div><div class="info-item-title">Minimum Data</div><div class="info-item-desc">At least 10 records with 7 unique dates required per city</div></div>
+                        <div><div class="info-item-title">Minimum Data</div><div class="info-item-desc">At least 3 different dates of readings required per city</div></div>
                     </div>
+                </div>
+                <div class="notice-box" style="margin-top:24px;">
+                    <strong>Limitations:</strong> This is a simple statistical estimate based only on the records uploaded to EarthScape. It is <strong>not</strong> a real weather forecast and does not use live meteorological data. Accuracy depends on the freshness, quality, and amount of your uploaded history. With only a few days of data, estimates may differ substantially from actual conditions. Upload recent, multi-month records to improve reliability.
                 </div>
             </div>
         </div>

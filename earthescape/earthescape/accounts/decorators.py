@@ -57,3 +57,46 @@ def admin_required(view_func):
         return redirect("login")
 
     return wrapper
+
+
+# ==========================================
+# NORMAL USER ACCESS
+# ==========================================
+
+def normal_user_required(view_func):
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.user.is_authenticated:
+            return redirect("login")
+
+        if request.user.groups.filter(name="User").exists():
+            return view_func(request, *args, **kwargs)
+
+        messages.error(
+            request,
+            "You are not authorized to access this page."
+        )
+
+        return redirect("login")
+
+    return wrapper
+
+
+# ==========================================
+# ANY AUTHENTICATED USER (admin, analyst
+# or normal user) — for read-only pages
+# ==========================================
+
+def any_authenticated_required(view_func):
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.user.is_authenticated:
+            return redirect("login")
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper

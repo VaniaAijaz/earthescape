@@ -13,10 +13,11 @@ try:
 
     db = client["EarthScapeClimateDB"]
 
-    climate_collection = db["climate_data"]
-    users_collection = db["users"]
-    alerts_collection = db["alerts"]
-    feedback_collection = db["feedback"]
+    climate_collection    = db["climate_data"]
+    users_collection      = db["users"]
+    alerts_collection     = db["alerts"]
+    feedback_collection   = db["feedback"]
+    thresholds_collection = db["alert_thresholds"]
 
     print("MongoDB Connected Successfully!")
 

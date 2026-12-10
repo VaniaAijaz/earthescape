@@ -15,4 +15,6 @@ urlpatterns = [
     path('upload/', include('climate_data.urls')),
 
     path('dashboard/', include('analytics.urls')),
+
+    path('user/dashboard/', analytics_views.user_dashboard, name='user_dashboard'),
 ]

@@ -235,7 +235,7 @@
         <div class="form-box">
             <div class="form-eyebrow">Create Account</div>
             <h2>Register <em>now.</em></h2>
-            <p class="form-sub">Fill in your details to request analyst access.</p>
+            <p class="form-sub">Choose your account type and get started.</p>
             <a href="/landing/" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#8a9a8a;text-decoration:none;margin-bottom:28px;transition:.2s;" onmouseover="this.style.color='#2d6a2d'" onmouseout="this.style.color='#8a9a8a'">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                 Back to Home
@@ -263,6 +263,13 @@
                     <label>Username</label>
                     <input type="text" name="username" placeholder="Choose a username" required>
                     <div class="field-hint">Lowercase letters, numbers and underscores only.</div>
+                </div>
+                <div class="field">
+                    <label>Account Type</label>
+                    <select name="role" required style="width:100%;padding:16px 20px;background:#fff;border:1.5px solid #d4ccb8;border-radius:12px;font-size:16px;color:#1a3a1a;font-family:'Inter',sans-serif;outline:none;">
+                        <option value="user">Normal User — view climate info, submit feedback (instant access)</option>
+                        <option value="analyst">Analyst — upload data, analytics &amp; predictions (admin approval required)</option>
+                    </select>
                 </div>
                 <div class="field">
                     <label>Password</label>

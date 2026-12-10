@@ -701,6 +701,154 @@
             .feat { padding: 24px 20px; }
             footer { padding: 50px 16px 28px; }
         }
+
+        /* ── ABOUT / PROBLEM STATEMENT ── */
+        .about-wrap {
+            background: #f4f0e8;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start;
+        }
+
+        .problem-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .problem-card {
+            background: #fff;
+            border: 1.5px solid #d4ccb8;
+            border-radius: 16px;
+            padding: 24px 28px;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .problem-card:hover {
+            border-color: #a0b890;
+            box-shadow: 0 6px 24px rgba(30,74,30,0.07);
+        }
+
+        .problem-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: #edf5e6;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .problem-card h5 {
+            font-size: 14px; font-weight: 700;
+            color: #1a3a1a; margin-bottom: 6px;
+        }
+
+        .problem-card p {
+            font-size: 12px; color: #6a8a6a; line-height: 1.7;
+        }
+
+        /* ── CREDITS ── */
+        .credits-wrap {
+            background: #eceae0;
+            border-top: 1px solid #d4ccb8;
+            border-bottom: 1px solid #d4ccb8;
+        }
+
+        .credits-header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .credits-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .credit-card {
+            background: #f4f0e8;
+            border: 1.5px solid #d4ccb8;
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+        }
+
+        .credit-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(30,74,30,0.1);
+            border-color: #a0b890;
+        }
+
+        .credit-avatar {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2d6a2d, #1e4a1e);
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Instrument Serif', serif;
+            font-size: 26px;
+            color: #a8e090;
+            border: 3px solid #d4ccb8;
+        }
+
+        .credit-name {
+            font-size: 15px; font-weight: 700;
+            color: #1a3a1a; margin-bottom: 4px;
+        }
+
+        .credit-role {
+            font-size: 11px; font-weight: 600;
+            letter-spacing: 1.2px; text-transform: uppercase;
+            color: #3a7a3a; margin-bottom: 12px;
+        }
+
+        .credit-desc {
+            font-size: 12px; color: #6a8a6a; line-height: 1.65;
+        }
+
+        .credit-tags {
+            display: flex; flex-wrap: wrap; gap: 6px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .credit-tag {
+            font-size: 10px; font-weight: 600;
+            padding: 4px 10px;
+            background: #e0ddd0;
+            border-radius: 50px;
+            color: #4a6a4a;
+            letter-spacing: 0.5px;
+        }
+
+        .project-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #1e4a1e;
+            color: #a8e090;
+            border-radius: 50px;
+            padding: 10px 24px;
+            font-size: 12px; font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-top: 48px;
+        }
+
+        @media(max-width:991px){
+            .about-grid { grid-template-columns: 1fr; gap: 48px; }
+            .credits-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media(max-width:576px){
+            .credits-grid { grid-template-columns: 1fr; }
+            .credit-card { padding: 24px 20px; }
+        }
     </style>
 </head>
 <body>
@@ -724,12 +872,19 @@
     </a>
     <ul class="nav-links">
         <li><a href="#features">Platform</a></li>
+        <li><a href="#about">About</a></li>
         <li><a href="#how">How It Works</a></li>
         <li><a href="#impact">Our Impact</a></li>
+        {% if request.user.is_authenticated %}
+        <li><a href="/accounts/login/" style="font-weight:700;color:#1a3a1a;">Welcome, {{ request.user.first_name|default:request.user.username }}</a></li>
+        <li><a href="/accounts/logout/" style="font-weight:700;color:#1a3a1a;text-decoration:underline;text-underline-offset:4px;">Logout</a></li>
+        {% else %}
+        <li><a href="/accounts/register/" style="font-weight:700;color:#2d6a2d;text-decoration:underline;text-underline-offset:4px;">Register</a></li>
         <li><a href="/accounts/login/" style="font-weight:700;color:#1a3a1a;text-decoration:underline;text-underline-offset:4px;">Sign In</a></li>
+        {% endif %}
     </ul>
     <div class="nav-cta">
-        <a href="/accounts/login/" class="btn-fill-nav">Launch Dashboard →</a>
+        <a href="/accounts/login/" class="btn-fill-nav">{% if request.user.is_authenticated %}My Dashboard →{% else %}Launch Dashboard →{% endif %}</a>
         <button class="nav-hamburger" onclick="document.getElementById('mobileDrawer').classList.add('open')">
             <span></span><span></span><span></span>
         </button>
@@ -742,10 +897,17 @@
     <div class="drawer-panel">
         <button class="drawer-close" onclick="document.getElementById('mobileDrawer').classList.remove('open')">✕</button>
         <a href="#features">Platform</a>
+        <a href="#about">About</a>
         <a href="#how">How It Works</a>
         <a href="#impact">Our Impact</a>
+        {% if request.user.is_authenticated %}
+        <a href="/accounts/login/">Welcome, {{ request.user.first_name|default:request.user.username }}</a>
+        <a href="/accounts/logout/">Logout</a>
+        {% else %}
+        <a href="/accounts/register/">Register</a>
         <a href="/accounts/login/">Sign In</a>
-        <a href="/accounts/login/" class="drawer-cta">Launch Dashboard →</a>
+        {% endif %}
+        <a href="/accounts/login/" class="drawer-cta">{% if request.user.is_authenticated %}My Dashboard →{% else %}Launch Dashboard →{% endif %}</a>
     </div>
 </div>
 
@@ -911,6 +1073,158 @@
             <div class="feat-icon">⬡</div>
             <h4>Export & Reporting</h4>
             <p>Download filtered climate records as CSV instantly. All data is available for external reporting and further analysis.</p>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ABOUT / PROBLEM STATEMENT -->
+<div id="about" class="about-wrap">
+<div class="section">
+    <div class="about-grid">
+        <div>
+            <div class="section-eyebrow">About EarthScape</div>
+            <div class="section-title">
+                A climate crisis<br><em>needs a smart response.</em>
+            </div>
+            <p class="section-sub" style="margin-bottom:24px;">
+                Pakistan ranks among the world's most climate-vulnerable nations — yet environmental data remains
+                scattered, inaccessible, and unanalyzed. EarthScape was built to change that.
+            </p>
+            <p style="font-size:14px;color:#5a7a5a;line-height:1.85;max-width:520px;margin-bottom:32px;">
+                Our platform unifies climate data collection, real-time monitoring, machine-learning forecasting,
+                and intelligent alerting into a single web-based system. It was designed from the ground up for
+                environmental analysts, researchers, and administrators who need reliable data — fast.
+            </p>
+            <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
+                <div style="text-align:center;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:40px;color:#2d6a2d;letter-spacing:-1px;line-height:1;">2026</div>
+                    <div style="font-size:11px;color:#8aaa8a;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:4px;">Year Built</div>
+                </div>
+                <div style="width:1px;height:48px;background:#d4ccb8;"></div>
+                <div style="text-align:center;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:40px;color:#2d6a2d;letter-spacing:-1px;line-height:1;">6</div>
+                    <div style="font-size:11px;color:#8aaa8a;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:4px;">Core Modules</div>
+                </div>
+                <div style="width:1px;height:48px;background:#d4ccb8;"></div>
+                <div style="text-align:center;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:40px;color:#2d6a2d;letter-spacing:-1px;line-height:1;">4</div>
+                    <div style="font-size:11px;color:#8aaa8a;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:4px;">Team Members</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="problem-cards">
+            <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#3a7a3a;margin-bottom:4px;">
+                Problem Statement
+            </div>
+            <p style="font-size:13px;color:#6a8a6a;margin-bottom:20px;line-height:1.7;">
+                These are the core environmental and technical challenges EarthScape was built to solve:
+            </p>
+
+            <div class="problem-card">
+                <div class="problem-icon">🌡</div>
+                <div>
+                    <h5>Rising Temperatures &amp; Extreme Heat</h5>
+                    <p>Pakistan's urban centers face dangerously high temperatures with no centralized system to monitor and alert communities in real time.</p>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-icon">💨</div>
+                <div>
+                    <h5>Untracked CO₂ &amp; Air Quality</h5>
+                    <p>Industrial emissions and vehicle pollution drive CO₂ levels up unnoticed. Without structured data, environmental policy remains reactive.</p>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-icon">📊</div>
+                <div>
+                    <h5>Fragmented Climate Data</h5>
+                    <p>Climate records exist across disconnected sources — spreadsheets, manual logs, government portals — with no unified system for analysis.</p>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-icon">🤖</div>
+                <div>
+                    <h5>No Predictive Capability</h5>
+                    <p>Existing tools show historical data but cannot forecast future conditions. Accurate short-range predictions are essential for disaster preparedness.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- TEAM CREDITS -->
+<div class="credits-wrap">
+<div class="section">
+    <div class="credits-header">
+        <div class="section-eyebrow" style="text-align:center;">The Team</div>
+        <div class="section-title" style="text-align:center;">
+            Built with purpose,<br><em>driven by data.</em>
+        </div>
+        <p style="font-size:15px;color:#6a8a6a;line-height:1.8;max-width:560px;margin:0 auto;">
+            EarthScape is a final-year project developed by a dedicated team of computer science students
+            passionate about climate technology and environmental impact.
+        </p>
+    </div>
+
+    <div class="credits-grid">
+        <div class="credit-card">
+            <div class="credit-avatar">A</div>
+            <div class="credit-name">Member 1</div>
+            <div class="credit-role">Project Lead</div>
+            <p class="credit-desc">System architecture, Django backend, authentication &amp; role-based access control.</p>
+            <div class="credit-tags">
+                <span class="credit-tag">Django</span>
+                <span class="credit-tag">Backend</span>
+                <span class="credit-tag">Auth</span>
+            </div>
+        </div>
+
+        <div class="credit-card">
+            <div class="credit-avatar">B</div>
+            <div class="credit-name">Member 2</div>
+            <div class="credit-role">ML Engineer</div>
+            <p class="credit-desc">Machine learning models, temperature forecasting, anomaly detection &amp; scikit-learn integration.</p>
+            <div class="credit-tags">
+                <span class="credit-tag">ML</span>
+                <span class="credit-tag">scikit-learn</span>
+                <span class="credit-tag">Forecasting</span>
+            </div>
+        </div>
+
+        <div class="credit-card">
+            <div class="credit-avatar">C</div>
+            <div class="credit-name">Member 3</div>
+            <div class="credit-role">Data &amp; Analytics</div>
+            <p class="credit-desc">Climate data pipeline, MongoDB integration, analytics dashboards &amp; Plotly visualizations.</p>
+            <div class="credit-tags">
+                <span class="credit-tag">MongoDB</span>
+                <span class="credit-tag">Plotly</span>
+                <span class="credit-tag">Analytics</span>
+            </div>
+        </div>
+
+        <div class="credit-card">
+            <div class="credit-avatar">D</div>
+            <div class="credit-name">Member 4</div>
+            <div class="credit-role">UI / Frontend</div>
+            <p class="credit-desc">Landing page, dashboard design, responsive templates &amp; user experience across all modules.</p>
+            <div class="credit-tags">
+                <span class="credit-tag">HTML/CSS</span>
+                <span class="credit-tag">UI Design</span>
+                <span class="credit-tag">Templates</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;">
+        <div class="project-badge">
+            🎓 &nbsp; BS Computer Science &nbsp;·&nbsp; Final Year Project &nbsp;·&nbsp; 2026
         </div>
     </div>
 </div>

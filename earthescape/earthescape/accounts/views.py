@@ -4,6 +4,10 @@ from accounts.decorators import admin_required
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
+from alerts.emails import (
+    send_analyst_activation_email,
+    send_analyst_pending_email,
+)
 
 
 # ==========================================
@@ -17,7 +21,10 @@ def login_view(request):
         if request.user.is_superuser:
             return redirect("/admin/")
 
-        return redirect("/dashboard/")
+        if request.user.groups.filter(name="Analyst").exists():
+            return redirect("/dashboard/")
+
+        return redirect("/user/dashboard/")
 
     if request.method == "POST":
 
@@ -39,6 +46,10 @@ def login_view(request):
             elif user.groups.filter(name="Analyst").exists():
                 login(request, user)
                 return redirect("/dashboard/")
+
+            elif user.groups.filter(name="User").exists():
+                login(request, user)
+                return redirect("/user/dashboard/")
 
             else:
                 messages.error(
@@ -112,13 +123,25 @@ def logout_view(request):
 def register_view(request):
 
     if request.user.is_authenticated:
-        return redirect("/dashboard/")
+
+        # Admin may stay on the register page (e.g. creating an
+        # account on behalf of someone). Only non-admin users are
+        # bounced to their own dashboards.
+        if request.user.is_superuser:
+            pass
+
+        elif request.user.groups.filter(name="Analyst").exists():
+            return redirect("/dashboard/")
+
+        else:
+            return redirect("/user/dashboard/")
 
     if request.method == "POST":
 
         full_name  = request.POST.get("full_name", "").strip()
         email      = request.POST.get("email", "").strip()
         username   = request.POST.get("username", "").strip()
+        role       = request.POST.get("role", "user").strip()
         password1  = request.POST.get("password1", "")
         password2  = request.POST.get("password2", "")
 
@@ -138,8 +161,6 @@ def register_view(request):
             messages.error(request, "Email already registered.")
 
         else:
-            analyst_group, _ = Group.objects.get_or_create(name="Analyst")
-
             user = User.objects.create_user(
                 username=username,
                 email=email,
@@ -148,17 +169,47 @@ def register_view(request):
                 last_name=" ".join(full_name.split()[1:]) if len(full_name.split()) > 1 else ""
             )
 
-            # Account inactive until admin approves
-            user.is_active = False
-            user.groups.add(analyst_group)
-            user.save()
+            if role == "analyst":
+                # Analyst: admin approval required
+                analyst_group, _ = Group.objects.get_or_create(name="Analyst")
+                user.is_active = False
+                user.groups.add(analyst_group)
+                user.save()
 
-            messages.success(
-                request,
-                "Account created! An admin will review and activate your account."
-            )
+                # Notify all admins that a new analyst is pending approval
+                send_analyst_pending_email(user)
 
-            return redirect("login")
+                messages.success(
+                    request,
+                    "Analyst account created! An admin will review and activate your account."
+                )
+
+            else:
+                # Normal User: instant access
+                user_group, _ = Group.objects.get_or_create(name="User")
+                user.is_active = True
+                user.groups.add(user_group)
+                user.save()
+
+                messages.success(
+                    request,
+                    "Account created successfully! Welcome to EarthScape."
+                )
+
+            # A logged-in admin who created the account goes to
+            # user management.
+            if request.user.is_authenticated and request.user.is_superuser:
+                return redirect("user_management")
+
+            # Normal users are logged in automatically and sent to
+            # the landing page (nav will show their name).
+            if role == "user" and user is not None and user.is_active:
+                login(request, user)
+                return redirect("/")
+
+            # Analysts (pending approval) go back to the landing page
+            # — they must wait for admin activation before signing in.
+            return redirect("/")
 
     return render(request, "register.html")
 
@@ -213,11 +264,97 @@ def user_management(request):
         groups__name="Analyst"
     ).distinct().order_by("username")
 
+    # Normal users (read-only dashboard users)
+    normal_users = User.objects.filter(
+        groups__name="User",
+        is_superuser=False
+    ).distinct().order_by("username")
+
     return render(
         request,
         "user_management.html",
-        {"analysts": analysts}
+        {
+            "analysts": analysts,
+            "normal_users": normal_users
+        }
     )
+
+
+# ==========================================
+# ADMIN: ACTIVATE / DEACTIVATE NORMAL USER
+# ==========================================
+
+@admin_required
+def toggle_user_status(request, user_id):
+
+    if request.method == "POST":
+
+        try:
+
+            normal_user = User.objects.get(
+                id=user_id,
+                groups__name="User",
+                is_superuser=False
+            )
+
+            if normal_user.is_active:
+
+                normal_user.is_active = False
+
+                messages.success(
+                    request,
+                    f"{normal_user.username} account deactivated successfully."
+                )
+
+            else:
+
+                normal_user.is_active = True
+
+                messages.success(
+                    request,
+                    f"{normal_user.username} account activated successfully."
+                )
+
+            normal_user.save()
+
+        except User.DoesNotExist:
+
+            messages.error(request, "User account not found.")
+
+    return redirect("user_management")
+
+
+# ==========================================
+# ADMIN: DELETE NORMAL USER
+# ==========================================
+
+@admin_required
+def delete_user(request, user_id):
+
+    if request.method == "POST":
+
+        try:
+
+            normal_user = User.objects.get(
+                id=user_id,
+                groups__name="User",
+                is_superuser=False
+            )
+
+            username = normal_user.username
+
+            normal_user.delete()
+
+            messages.success(
+                request,
+                f"{username} account deleted successfully."
+            )
+
+        except User.DoesNotExist:
+
+            messages.error(request, "User account not found.")
+
+    return redirect("user_management")
 
 
 # ==========================================
@@ -237,27 +374,23 @@ def toggle_analyst_status(request, user_id):
             )
 
             if analyst.is_active:
-
                 analyst.is_active = False
-
+                analyst.save()
                 messages.success(
                     request,
                     f"{analyst.username} account deactivated successfully."
                 )
-
             else:
-
                 analyst.is_active = True
-
+                analyst.save()
+                # Email the analyst so they know they can now log in
+                send_analyst_activation_email(analyst)
                 messages.success(
                     request,
                     f"{analyst.username} account activated successfully."
                 )
 
-            analyst.save()
-
         except User.DoesNotExist:
-
             messages.error(
                 request,
                 "Analyst account not found."

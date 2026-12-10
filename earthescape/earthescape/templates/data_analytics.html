@@ -73,6 +73,53 @@
         .corr-neu { color: #b87a10; }
         .corr-desc { font-size: 13px; color: #8a9a8a; margin-top: 10px; }
 
+        /* CHART HEADER */
+        .chart-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .chart-header-left { flex: 1; min-width: 0; }
+        .chart-header-left .chart-title { margin-bottom: 4px; }
+        .chart-header-left .chart-sub  { margin-bottom: 0; }
+
+        /* DOWNLOAD BUTTON */
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            background: #f4f0e8;
+            border: 1.5px solid #d4ccb8;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2d5a2d;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background .18s, border-color .18s, transform .15s, box-shadow .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-download:hover {
+            background: #e8f5e0;
+            border-color: #a0b890;
+            color: #1a3a1a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(30,74,30,0.10);
+        }
+        .btn-download:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        .btn-download svg {
+            width: 14px; height: 14px;
+            stroke: currentColor;
+            flex-shrink: 0;
+        }
+
         /* MOBILE */
         .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3d1a; padding: 14px 20px; align-items: center; justify-content: space-between; }
         .hamburger { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px; }
@@ -170,13 +217,29 @@
     <div class="section-heading">Location <em>Trends</em></div>
     <div class="chart-grid">
         <div class="chart-card">
-            <div class="chart-title">Temperature <em>by City</em></div>
-            <div class="chart-sub">Average temperature per location</div>
+            <div class="chart-header">
+                <div class="chart-header-left">
+                    <div class="chart-title">Temperature <em>by City</em></div>
+                    <div class="chart-sub">Average temperature per location</div>
+                </div>
+                <button class="btn-download" onclick="downloadChart('tempChart','temperature_by_city')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    PNG
+                </button>
+            </div>
             <div id="tempChart" class="chart-box"></div>
         </div>
         <div class="chart-card">
-            <div class="chart-title">CO₂ <em>by City</em></div>
-            <div class="chart-sub">Average CO₂ concentration per location</div>
+            <div class="chart-header">
+                <div class="chart-header-left">
+                    <div class="chart-title">CO₂ <em>by City</em></div>
+                    <div class="chart-sub">Average CO₂ concentration per location</div>
+                </div>
+                <button class="btn-download" onclick="downloadChart('co2Chart','co2_by_city')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    PNG
+                </button>
+            </div>
             <div id="co2Chart" class="chart-box"></div>
         </div>
     </div>
@@ -184,8 +247,16 @@
     <!-- DAILY TRENDS -->
     <div class="section-heading">Daily <em>Trends</em></div>
     <div class="chart-card">
-        <div class="chart-title">Temperature <em>Over Time</em></div>
-        <div class="chart-sub">Daily average temperature across all locations</div>
+        <div class="chart-header">
+            <div class="chart-header-left">
+                <div class="chart-title">Temperature <em>Over Time</em></div>
+                <div class="chart-sub">Daily average temperature across all locations</div>
+            </div>
+            <button class="btn-download" onclick="downloadChart('dailyTempChart','daily_temperature_trend')">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                PNG
+            </button>
+        </div>
         <div id="dailyTempChart" class="chart-box"></div>
     </div>
 
@@ -193,13 +264,29 @@
     <div class="section-heading">Monthly <em>Overview</em></div>
     <div class="chart-grid">
         <div class="chart-card">
-            <div class="chart-title">Monthly <em>Temperature</em></div>
-            <div class="chart-sub">Monthly average temperature trend</div>
+            <div class="chart-header">
+                <div class="chart-header-left">
+                    <div class="chart-title">Monthly <em>Temperature</em></div>
+                    <div class="chart-sub">Monthly average temperature trend</div>
+                </div>
+                <button class="btn-download" onclick="downloadChart('monthlyTempChart','monthly_temperature')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    PNG
+                </button>
+            </div>
             <div id="monthlyTempChart" class="chart-box"></div>
         </div>
         <div class="chart-card">
-            <div class="chart-title">Monthly <em>CO₂</em></div>
-            <div class="chart-sub">Monthly CO₂ concentration trend</div>
+            <div class="chart-header">
+                <div class="chart-header-left">
+                    <div class="chart-title">Monthly <em>CO₂</em></div>
+                    <div class="chart-sub">Monthly CO₂ concentration trend</div>
+                </div>
+                <button class="btn-download" onclick="downloadChart('monthlyCo2Chart','monthly_co2')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    PNG
+                </button>
+            </div>
             <div id="monthlyCo2Chart" class="chart-box"></div>
         </div>
     </div>
@@ -326,6 +413,35 @@
         marker:{ color:"#d4a020", opacity:0.85 },
         hovertemplate:"%{x}<br>%{y} ppm<extra></extra>"
     }], { ...layout, xaxis:{...layout.xaxis,title:"Month"}, yaxis:{...layout.yaxis,title:"ppm"} }, cfg);
+
+    // ── BROWSER-SIDE CHART DOWNLOAD (no backend needed) ──
+    function downloadChart(divId, filename) {
+        const btn = document.querySelector(`[onclick="downloadChart('${divId}','${filename}')"]`);
+        const originalHTML = btn.innerHTML;
+
+        // Visual feedback while Plotly renders the image
+        btn.disabled = true;
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" style="width:14px;height:14px;stroke:currentColor;animation:spin .7s linear infinite"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" opacity=".25"/><path d="M21 12a9 9 0 00-9-9"/></svg> Saving…`;
+
+        Plotly.downloadImage(divId, {
+            format:   'png',
+            width:    1400,
+            height:   700,
+            scale:    2,          // retina quality
+            filename: `earthscape_${filename}`
+        }).then(() => {
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" style="width:14px;height:14px;stroke:#2d6a2d"><polyline points="20 6 9 17 4 12"/></svg> Saved!`;
+            setTimeout(() => { btn.innerHTML = originalHTML; btn.disabled = false; }, 1800);
+        }).catch(() => {
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        });
+    }
+
+    // Spinner keyframe (injected once)
+    const _style = document.createElement('style');
+    _style.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+    document.head.appendChild(_style);
 
     window.addEventListener("resize", () => {
         ["tempChart","co2Chart","dailyTempChart","monthlyTempChart","monthlyCo2Chart"].forEach(id => {

@@ -12,24 +12,76 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+import socket
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# ==========================================
+# ENVIRONMENT MODE
+# Set environment variable DEBUG=0 to run
+# in production mode.  Default is dev (True).
+# ==========================================
 
-# SECURITY WARNING: keep the secret key used in production secret!
+DEBUG = os.environ.get('DEBUG', '1') != '0'
+
+# ==========================================
+# SECRET KEY
+# Always set DJANGO_SECRET_KEY in environment
+# before going to production.
+# ==========================================
+
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
     'django-insecure-v&q@$i7pt29%)2e6hzi%lt2bx*$a2_59&sdcm6i=2fy(e-*f^y'
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# ==========================================
+# ALLOWED HOSTS
+# Covers:
+#   localhost / 127.0.0.1    — standard local
+#   ::1                      — IPv6 localhost
+#   machine hostname         — LAN access by name
+#   LAN IP (auto-detected)   — LAN access by IP
+# Add your domain / public IP via env var
+# DJANGO_ALLOWED_HOSTS (comma-separated).
+# ==========================================
 
-ALLOWED_HOSTS = []
+def _get_local_ip():
+    """Best-effort: returns the machine's LAN IP."""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return None
+
+
+_hostname = socket.gethostname()
+_local_ip = _get_local_ip()
+
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    '::1',
+    _hostname,
+]
+
+if _local_ip:
+    ALLOWED_HOSTS.append(_local_ip)
+
+# Extra hosts from environment (for deployment / ngrok etc.)
+_extra = os.environ.get('DJANGO_ALLOWED_HOSTS', '')
+if _extra:
+    ALLOWED_HOSTS += [h.strip() for h in _extra.split(',') if h.strip()]
+
+# In DEBUG mode also allow all subdomains/IPs (safe for local dev)
+if DEBUG:
+    ALLOWED_HOSTS.append('*')
 
 
 # Application definition
@@ -129,15 +181,39 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+# When DEBUG=False, Django stops serving static files itself.
+# Run:  python manage.py collectstatic
+# Then serve the STATIC_ROOT folder via your web server.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# ==========================================
+# EMAIL CONFIGURATION
+# Set these environment variables in production:
+#   EMAIL_HOST_USER     → your Gmail address
+#   EMAIL_HOST_PASSWORD → your Gmail App Password (not account password)
+#                         Generate at: myaccount.google.com/apppasswords
+#   EMAIL_HOST          → default: smtp.gmail.com
+#   EMAIL_PORT          → default: 587
+#
+# In development (no env vars set) emails are printed to the console.
+# ==========================================
+
+_email_host_user = os.environ.get('EMAIL_HOST_USER', '')
+
+if _email_host_user:
+    EMAIL_BACKEND        = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST           = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+    EMAIL_PORT           = int(os.environ.get('EMAIL_PORT', 587))
+    EMAIL_USE_TLS        = True
+    EMAIL_HOST_USER      = _email_host_user
+    EMAIL_HOST_PASSWORD  = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    DEFAULT_FROM_EMAIL   = f'EarthScape Climate <{_email_host_user}>'
+else:
+    # Fallback: print emails to console during development
+    EMAIL_BACKEND      = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'EarthScape Climate <noreply@earthescape.local>'
+
 LOGIN_URL = '/accounts/login/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

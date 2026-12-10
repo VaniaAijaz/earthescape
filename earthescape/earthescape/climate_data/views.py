@@ -9,6 +9,73 @@ from EarthScape.db import climate_collection
 
 import csv
 from django.http import HttpResponse
+
+
+def _insert_new_records(records):
+    """
+    Insert climate records while preventing duplicates.
+
+    A record counts as a duplicate if a record with the same
+    (date, location) pair already exists in the database —
+    either from a previous import of the same CSV or from an
+    earlier upload. Existing records are always preserved;
+    only genuinely new readings are inserted.
+
+    Returns:
+        (inserted_count, skipped_duplicate_count)
+    """
+
+    if not records:
+        return 0, 0
+
+    # Existing (day, location) pairs currently in the database
+    existing_pairs = set()
+
+    for doc in climate_collection.find(
+        {},
+        {"date": 1, "location": 1}
+    ):
+        doc_date = doc.get("date")
+        doc_location = doc.get("location")
+
+        if doc_date is None or doc_location is None:
+            continue
+
+        if hasattr(doc_date, "date"):
+            doc_day = doc_date.date()
+        else:
+            try:
+                doc_day = pd.to_datetime(
+                    doc_date, errors="coerce"
+                ).date()
+            except Exception:
+                continue
+
+        existing_pairs.add((doc_day, str(doc_location).strip()))
+
+    # Keep only records not already stored
+    new_records = []
+    skipped = 0
+
+    seen_in_batch = set()
+
+    for record in records:
+        day = record["date"].date()
+        key = (day, str(record["location"]).strip())
+
+        if key in existing_pairs or key in seen_in_batch:
+            skipped += 1
+            continue
+
+        seen_in_batch.add(key)
+        new_records.append(record)
+
+    if new_records:
+        climate_collection.insert_many(new_records)
+
+    return len(new_records), skipped
+
+
 @analyst_or_admin_required
 def import_sample_dataset(request):
 
@@ -54,12 +121,26 @@ def import_sample_dataset(request):
             messages.error(request, "No valid records found.")
             return render(request, "upload.html")
 
-        climate_collection.insert_many(records)
+        inserted, skipped = _insert_new_records(records)
 
-        messages.success(
-            request,
-            f"{len(records)} sample climate records imported successfully!"
-        )
+        if inserted and skipped:
+            messages.success(
+                request,
+                f"{inserted} new sample climate records imported "
+                f"successfully! {skipped} duplicate record(s) with "
+                f"the same date and location were skipped."
+            )
+        elif inserted:
+            messages.success(
+                request,
+                f"{inserted} sample climate records imported successfully!"
+            )
+        else:
+            messages.info(
+                request,
+                "No new records imported — all sample records "
+                "already exist in the database (same date and city)."
+            )
 
     except Exception as e:
         messages.error(request, f"Import failed: {str(e)}")
@@ -315,17 +396,21 @@ def upload_climate_data(request):
                 record["date"] = record["date"].to_pydatetime()
 
             if records:
-                climate_collection.insert_many(records)
+                inserted, db_duplicates = _insert_new_records(records)
+            else:
+                inserted, db_duplicates = 0, 0
 
-            valid_count = len(records)
-            rejected_count = total_records - valid_count
-            invalid_count = rejected_count - duplicate_count
+            valid_count = inserted
+            rejected_count = total_records - inserted
+            invalid_count = (
+                rejected_count - duplicate_count - db_duplicates
+            )
 
             validation_report = {
                 "total_records": total_records,
                 "valid_records": valid_count,
-                "invalid_records": invalid_count,
-                "duplicate_records": duplicate_count,
+                "invalid_records": invalid_count if invalid_count > 0 else 0,
+                "duplicate_records": duplicate_count + db_duplicates,
                 "missing_values": missing_values,
                 "rejected_records": rejected_count
             }
