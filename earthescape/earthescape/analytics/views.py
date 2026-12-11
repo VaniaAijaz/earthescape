@@ -13,10 +13,12 @@ from django.utils import timezone
 from accounts.decorators import (
     analyst_or_admin_required,
     admin_required,
-    any_authenticated_required
+    normal_user_required,
+    any_authenticated_required,
 )
 
 from alerts.emails import send_climate_alert_email
+from alerts.thresholds import get_thresholds, save_thresholds, THRESHOLD_META
 
 
 from EarthScape.db import (
@@ -229,10 +231,23 @@ def dashboard(request):
     }
 
     return render(request, "dashboard.html", context)
-from accounts.decorators import admin_required
+
 
 @admin_required
 def admin_dashboard(request):
+
+    try:
+        climate_collection.find_one({})
+    except Exception:
+        return render(request, "admin_dashboard.html", {
+            "total_records": 0, "avg_temperature": 0,
+            "avg_humidity": 0, "avg_co2": 0,
+            "total_users": 0, "total_admins": 0,
+            "total_analysts": 0, "total_alerts": 0,
+            "total_feedback": 0,
+            "chart_data": {"dates": [], "cities": {}, "humidity_distribution": {}, "co2_readings": []},
+            "db_error": "MongoDB connection unavailable."
+        })
 
     # Climate Records
     records = list(climate_collection.find({
@@ -770,7 +785,7 @@ def _backtest(rows):
     }
 
 
-@any_authenticated_required
+@analyst_or_admin_required
 def temperature_prediction(request):
 
     prediction = None
@@ -819,12 +834,6 @@ def temperature_prediction(request):
             if days_ahead < 0:
                 raise ValueError(
                     "Please select today or a future date."
-                )
-
-            if days_ahead > MAX_FORECAST_DAYS:
-                raise ValueError(
-                    "Prediction is limited to 7 days ahead "
-                    "from today."
                 )
 
             if not city_series:
@@ -908,7 +917,6 @@ def temperature_prediction(request):
 def generate_climate_alerts():
 
     # Load current thresholds from DB (falls back to defaults if never saved)
-    from alerts.thresholds import get_thresholds
     t = get_thresholds()
 
     records = climate_collection.find({
@@ -1053,6 +1061,8 @@ def generate_climate_alerts():
             continue
 
     return generated_count, new_alert_docs
+
+
 # ==========================================
 # 4. CLIMATE ALERTS
 # ==========================================
@@ -1291,9 +1301,6 @@ def delete_alert(request, alert_id):
 # ALERT THRESHOLDS — CONFIGURABLE SETTINGS
 # ==========================================
 
-from alerts.thresholds import get_thresholds, save_thresholds, THRESHOLD_META
-
-
 @admin_required
 def alert_thresholds(request):
     """
@@ -1367,11 +1374,12 @@ def run_anomaly_detection(request):
 
                     alerts_collection.update_one(
                         {
-                            "record_id": record["_id"],
+                            "source_record_id": record["_id"],
                             "alert_type": "Climate Anomaly"
                         },
                         {
-                            "$set": {
+                            "$setOnInsert": {
+                                "source_record_id": record["_id"],
                                 "alert_type": "Climate Anomaly",
                                 "location": record.get("location", "Unknown"),
                                 "temperature": float(record["temperature"]),
@@ -1402,9 +1410,6 @@ def run_anomaly_detection(request):
 # ==========================================
 # NORMAL USER DASHBOARD (read-only + feedback)
 # ==========================================
-
-from accounts.decorators import normal_user_required
-
 
 @normal_user_required
 def user_dashboard(request):
@@ -1562,6 +1567,196 @@ def user_dashboard(request):
         "hum_very_high": hum_very_high,
         "hum_min": hum_min,
         "hum_max": hum_max,
+    }
+
+    return render(request, "user_dashboard.html", context)
+
+
+# ==========================================
+# NORMAL USER — TEMPERATURE PREDICTION
+# Same engine as analyst view; renders inside
+# user_dashboard layout (no analyst sidebar).
+# ==========================================
+
+@normal_user_required
+def user_prediction(request):
+
+    prediction            = None
+    selected_date         = None
+    selected_city         = None
+    pred_error            = None
+    last_observation_date = None
+    records_used          = 0
+    data_age_days         = None
+    staleness_warning     = None
+    staleness_severe      = False
+    backtest              = None
+
+    city_series = _load_city_series()
+    city_list   = sorted(
+        city for city, rows in city_series.items()
+        if len(rows) >= MIN_UNIQUE_DATES
+    )
+
+    if request.method == "POST":
+        selected_date = request.POST.get("prediction_date", "").strip()
+        selected_city = request.POST.get("location", "").strip()
+
+        try:
+            if not selected_city:
+                raise ValueError("Please select a city.")
+            if not selected_date:
+                raise ValueError("Please select a prediction date.")
+
+            future_date = datetime.strptime(selected_date, "%Y-%m-%d").date()
+            today       = timezone.localdate()
+            days_ahead  = (future_date - today).days
+
+            if days_ahead < 0:
+                raise ValueError("Please select today or a future date.")
+            if not city_series:
+                raise ValueError("No climate data available. Please contact an admin.")
+            if selected_city not in city_list:
+                raise ValueError(
+                    f"Insufficient data for {selected_city}. "
+                    f"At least {MIN_UNIQUE_DATES} different dates required."
+                )
+
+            rows         = city_series[selected_city]
+            records_used = len(rows)
+            last_obs     = rows[-1][0]
+            last_observation_date = last_obs.strftime("%Y-%m-%d")
+            data_age_days = (today - last_obs.date()).days
+
+            prediction = _persistence_forecast(rows)
+
+            if data_age_days > STALE_SEVERE_DAYS:
+                staleness_warning = (
+                    f"Warning: latest observation for {selected_city} is "
+                    f"{data_age_days} days old ({last_observation_date}). "
+                    f"This estimate reflects historical conditions only."
+                )
+                staleness_severe = True
+            elif data_age_days > STALE_WARNING_DAYS:
+                staleness_warning = (
+                    f"Note: latest observation for {selected_city} is "
+                    f"{data_age_days} days old. Treat this estimate with caution."
+                )
+
+            backtest = _backtest(rows)
+
+        except ValueError as e:
+            pred_error = str(e)
+        except Exception as e:
+            pred_error = f"Prediction failed: {str(e)}"
+
+    # ---- also rebuild the full user_dashboard context ----
+    records = list(climate_collection.find({
+        "temperature": {"$exists": True},
+        "humidity":    {"$exists": True},
+        "co2":         {"$exists": True},
+        "location":    {"$exists": True}
+    }))
+
+    valid_records = []
+    for record in records:
+        try:
+            valid_records.append({
+                "location":    str(record["location"]).strip(),
+                "temperature": float(record["temperature"]),
+                "humidity":    float(record["humidity"]),
+                "co2":         float(record["co2"])
+            })
+        except (ValueError, TypeError, KeyError):
+            continue
+
+    total_records = len(valid_records)
+    if total_records:
+        avg_temperature = round(sum(r["temperature"] for r in valid_records) / total_records, 2)
+        avg_humidity    = round(sum(r["humidity"]    for r in valid_records) / total_records, 2)
+        avg_co2         = round(sum(r["co2"]         for r in valid_records) / total_records, 2)
+    else:
+        avg_temperature = avg_humidity = avg_co2 = 0
+
+    city_data = {}
+    for r in valid_records:
+        city = r["location"]
+        if city not in city_data:
+            city_data[city] = {"temperature": [], "humidity": [], "co2": []}
+        city_data[city]["temperature"].append(r["temperature"])
+        city_data[city]["humidity"].append(r["humidity"])
+        city_data[city]["co2"].append(r["co2"])
+
+    cities_summary = [
+        {
+            "location":        city,
+            "avg_temperature": round(sum(v["temperature"]) / len(v["temperature"]), 2),
+            "avg_humidity":    round(sum(v["humidity"])    / len(v["humidity"]),    2),
+            "avg_co2":         round(sum(v["co2"])         / len(v["co2"]),         2),
+            "total":           len(v["temperature"]),
+        }
+        for city, v in sorted(city_data.items())
+    ]
+
+    co2_normal   = sum(1 for r in valid_records if r["co2"] <= 450)
+    co2_elevated = sum(1 for r in valid_records if 450 < r["co2"] <= 1000)
+    co2_high     = sum(1 for r in valid_records if r["co2"] > 1000)
+    co2_min      = round(min((r["co2"] for r in valid_records), default=0), 1)
+    co2_max      = round(max((r["co2"] for r in valid_records), default=0), 1)
+
+    hum_low       = sum(1 for r in valid_records if r["humidity"] < 20)
+    hum_normal    = sum(1 for r in valid_records if 20 <= r["humidity"] <= 60)
+    hum_high      = sum(1 for r in valid_records if 60 < r["humidity"] <= 85)
+    hum_very_high = sum(1 for r in valid_records if r["humidity"] > 85)
+    hum_min       = round(min((r["humidity"] for r in valid_records), default=0), 1)
+    hum_max       = round(max((r["humidity"] for r in valid_records), default=0), 1)
+
+    recent_alerts = list(
+        alerts_collection.find({
+            "alert_type": {"$in": ["Climate Anomaly", "Climate Alert"]},
+            "severity":   "Critical"
+        }).sort("detected_at", -1).limit(5)
+    )
+    alerts_display = []
+    for alert in recent_alerts:
+        detected_at = alert.get("detected_at")
+        if hasattr(detected_at, "strftime"):
+            detected_at = detected_at.strftime("%Y-%m-%d %H:%M")
+        alerts_display.append({
+            "location":    alert.get("location", "Unknown"),
+            "message":     alert.get("message", ""),
+            "detected_at": detected_at,
+        })
+
+    context = {
+        # dashboard stats
+        "total_records":   total_records,
+        "avg_temperature": avg_temperature,
+        "avg_humidity":    avg_humidity,
+        "avg_co2":         avg_co2,
+        "cities_summary":  cities_summary,
+        "recent_alerts":   alerts_display,
+        "success": None,
+        "error":   None,
+        "co2_normal": co2_normal, "co2_elevated": co2_elevated,
+        "co2_high": co2_high, "co2_min": co2_min, "co2_max": co2_max,
+        "hum_low": hum_low, "hum_normal": hum_normal,
+        "hum_high": hum_high, "hum_very_high": hum_very_high,
+        "hum_min": hum_min, "hum_max": hum_max,
+        # prediction results
+        "pred_active":          True,          # tells template to show prediction section
+        "prediction":           prediction,
+        "selected_date":        selected_date,
+        "selected_city":        selected_city,
+        "city_list":            city_list,
+        "pred_error":           pred_error,
+        "last_observation_date": last_observation_date,
+        "records_used":         records_used,
+        "data_age_days":        data_age_days,
+        "staleness_warning":    staleness_warning,
+        "staleness_severe":     staleness_severe,
+        "backtest_mae":         backtest["mae"]    if backtest else None,
+        "backtest_points":      backtest["points"] if backtest else 0,
     }
 
     return render(request, "user_dashboard.html", context)

@@ -17,4 +17,5 @@ urlpatterns = [
     path('dashboard/', include('analytics.urls')),
 
     path('user/dashboard/', analytics_views.user_dashboard, name='user_dashboard'),
+    path('user/dashboard/prediction/', analytics_views.user_prediction, name='user_prediction'),
 ]

@@ -130,7 +130,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
         Active Alerts
     </a>
-    <a href="/dashboard/prediction/">
+    <a href="{% url 'user_prediction' %}#forecast" {% if pred_active %}class="active"{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
         Temperature Forecast
     </a>
@@ -212,14 +212,144 @@
         </table>
     </div>
 
-    <div class="section-heading">Temperature <em>Forecast</em></div>
+    <div class="section-heading" id="forecast">Temperature <em>Forecast</em></div>
+
+    {% if not pred_active %}
+    <!-- CTA card — before user clicks the button -->
     <div class="pred-cta">
         <div class="pred-cta-text">
             <h3>City Temperature <em>Estimates</em></h3>
             <p>Select a city and date to get a statistical temperature estimate based on historical climate records. Up to 7 days ahead.</p>
         </div>
-        <a href="/dashboard/prediction/" class="pred-cta-btn">Open Forecast →</a>
+        <a href="{% url 'user_prediction' %}#forecast" class="pred-cta-btn">Run Forecast →</a>
     </div>
+    {% else %}
+    <!-- Full prediction form + result — rendered after POST or when pred_active=True -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:20px;">
+
+        <!-- FORM CARD -->
+        <div class="card" style="padding:32px;">
+            <div style="font-family:'Instrument Serif',serif; font-size:26px; color:#1a3a1a; margin-bottom:6px;">
+                Run <em style="font-style:italic;color:#2d6a2d;">Forecast</em>
+            </div>
+            <div style="font-size:14px; color:#6a8a6a; margin-bottom:28px; line-height:1.6;">
+                Select a city and future date — up to 7 days ahead.
+            </div>
+
+            {% if pred_error %}
+            <div style="background:rgba(180,40,40,0.07);border:1px solid rgba(180,40,40,0.2);border-radius:12px;padding:14px 18px;font-size:14px;color:#a03030;margin-bottom:20px;">
+                {{ pred_error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'user_prediction' %}#forecast">
+                {% csrf_token %}
+                <div class="field">
+                    <label>Select City</label>
+                    <select name="location" style="appearance:none;">
+                        <option value="">— Choose a city —</option>
+                        {% for city in city_list %}
+                        <option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Prediction Date</label>
+                    <input type="date" name="prediction_date" value="{{ selected_date|default:'' }}">
+                </div>
+                <button type="submit"
+                    style="width:100%;padding:16px;background:#1e4a1e;color:#e8f5e0;border:none;border-radius:50px;font-size:16px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:.2s;margin-top:4px;"
+                    onmouseover="this.style.background='#2d6a2d'"
+                    onmouseout="this.style.background='#1e4a1e'">
+                    Predict Temperature →
+                </button>
+            </form>
+
+            <!-- How it works -->
+            <div style="margin-top:28px; border-top:1px solid #e0dcd0; padding-top:20px;">
+                <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#8a9a8a;margin-bottom:14px;">How It Works</div>
+                {% for step_num, step_title, step_desc in steps_meta %}
+                <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #f0ece4;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:24px;color:#c8d4b0;min-width:32px;line-height:1;">0{{ forloop.counter }}</div>
+                    <div>
+                        <div style="font-size:14px;font-weight:600;color:#1a3a1a;margin-bottom:3px;">{{ step_title }}</div>
+                        <div style="font-size:12px;color:#6a8a6a;line-height:1.6;">{{ step_desc }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #f0ece4;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:24px;color:#c8d4b0;min-width:32px;line-height:1;">01</div>
+                    <div><div style="font-size:14px;font-weight:600;color:#1a3a1a;margin-bottom:3px;">Recent Observations</div><div style="font-size:12px;color:#6a8a6a;line-height:1.6;">Latest 3–7 daily readings are averaged for the selected city.</div></div>
+                </div>
+                <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #f0ece4;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:24px;color:#c8d4b0;min-width:32px;line-height:1;">02</div>
+                    <div><div style="font-size:14px;font-weight:600;color:#1a3a1a;margin-bottom:3px;">Climatology Blend</div><div style="font-size:12px;color:#6a8a6a;line-height:1.6;">Blended with the city's overall mean — no trend extrapolation.</div></div>
+                </div>
+                <div style="display:flex;gap:14px;padding:12px 0;">
+                    <div style="font-family:'Instrument Serif',serif;font-size:24px;color:#c8d4b0;min-width:32px;line-height:1;">03</div>
+                    <div><div style="font-size:14px;font-weight:600;color:#1a3a1a;margin-bottom:3px;">Freshness Check</div><div style="font-size:12px;color:#6a8a6a;line-height:1.6;">Stale data triggers a warning — the estimate is flagged as unreliable.</div></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- RESULT CARD -->
+        <div>
+            {% if prediction %}
+            <div style="background:#1a3d1a;border-radius:20px;padding:40px;text-align:center;position:relative;overflow:hidden;margin-bottom:16px;">
+                <div style="position:absolute;width:280px;height:280px;background:radial-gradient(circle,rgba(168,224,144,0.08),transparent 70%);top:-70px;right:-70px;"></div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#5a8a5a;margin-bottom:16px;">Estimate Result</div>
+                <div style="font-family:'Instrument Serif',serif;font-size:20px;color:#9abf9a;margin-bottom:6px;font-style:italic;">{{ selected_city }}</div>
+                <div style="font-size:14px;color:#5a8a5a;margin-bottom:28px;">{{ selected_date }}</div>
+                <div style="font-family:'Instrument Serif',serif;font-size:92px;font-weight:400;letter-spacing:-4px;color:#a8e090;line-height:1;margin-bottom:4px;">
+                    {{ prediction }}<span style="font-size:32px;color:#7aaa7a;">°C</span>
+                </div>
+                <div style="font-size:13px;color:#5a8a5a;margin-top:12px;">Statistical estimate — not a live weather forecast</div>
+                <div style="display:flex;justify-content:center;gap:32px;margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);">
+                    <div style="text-align:center;">
+                        <div style="font-size:17px;font-weight:600;color:#c8f090;">{{ records_used }}</div>
+                        <div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:3px;">Days of History</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-size:17px;font-weight:600;color:#c8f090;">{{ last_observation_date }}</div>
+                        <div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:3px;">Last Observation</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-size:17px;font-weight:600;color:#c8f090;">{{ data_age_days }}d</div>
+                        <div style="font-size:11px;color:#5a8a5a;letter-spacing:1px;text-transform:uppercase;margin-top:3px;">Data Age</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if staleness_warning %}
+            <div style="background:{% if staleness_severe %}rgba(180,40,40,0.07){% else %}rgba(200,140,20,0.08){% endif %};border:1px solid {% if staleness_severe %}rgba(180,40,40,0.25){% else %}rgba(200,140,20,0.35){% endif %};border-radius:12px;padding:14px 18px;font-size:13px;color:{% if staleness_severe %}#a03030{% else %}#8a6410{% endif %};line-height:1.6;margin-bottom:12px;">
+                {{ staleness_warning }}
+            </div>
+            {% endif %}
+
+            {% if backtest_mae %}
+            <div style="background:#fff;border:1px solid #e0dcd0;border-radius:12px;padding:14px 18px;font-size:13px;color:#3a5a3a;margin-bottom:12px;">
+                <strong>Out-of-sample accuracy:</strong> Mean Absolute Error ≈ {{ backtest_mae }} °C on {{ backtest_points }} held-out day(s).
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- No result yet — placeholder -->
+            <div style="background:#fff;border:1.5px dashed #d4ccb8;border-radius:20px;padding:48px 32px;text-align:center;">
+                <div style="font-size:48px;margin-bottom:16px;">🌡</div>
+                <div style="font-family:'Instrument Serif',serif;font-size:22px;color:#1a3a1a;margin-bottom:8px;">Select a city &amp; date</div>
+                <div style="font-size:13px;color:#8a9a8a;line-height:1.7;">Fill the form on the left and click<br><strong style="color:#2d6a2d;">Predict Temperature</strong> to see the estimate.</div>
+            </div>
+            {% endif %}
+
+            <!-- Limitation notice -->
+            <div style="margin-top:12px;background:rgba(90,120,90,0.07);border:1px dashed #b0b8a0;border-radius:12px;padding:14px 18px;font-size:12px;color:#5a7a5a;line-height:1.7;">
+                <strong>Limitation:</strong> This is a statistical estimate from your uploaded records only — not a real weather forecast. Accuracy improves with more recent, multi-month data.
+            </div>
+        </div>
+
+    </div>
+    {% endif %}{# end pred_active #}
 
     <div class="section-heading">CO₂ &amp; Humidity <em>Analysis</em></div>
     <div class="dist-grid">

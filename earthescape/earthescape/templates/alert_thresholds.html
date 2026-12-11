@@ -258,7 +258,6 @@
                             class="field-input"
                             id="{{ field.key }}"
                             name="{{ field.key }}"
-                            value="{{ thresholds|dictkey:field.key }}"
                             min="{{ field.min }}"
                             max="{{ field.max }}"
                             step="{{ field.step }}"
@@ -298,6 +297,9 @@
     </form>
 
 </main>
+
+<!-- Current threshold values — injected by Django, consumed by JS -->
+{{ thresholds|json_script:"thresholds-data" }}
 
 <!-- DEFAULTS data for JS reset -->
 <script id="defaults-data" type="application/json">

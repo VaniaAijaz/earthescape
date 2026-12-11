@@ -230,17 +230,6 @@
                 </div>
             </div>
 
-            {% if staleness_warning %}
-            <div class="warn-box {% if staleness_severe %}severe{% endif %}">{{ staleness_warning }}</div>
-            {% endif %}
-
-            {% if backtest_mae %}
-            <div class="backtest-box">
-                <strong>Out-of-sample accuracy (walk-forward backtest):</strong><br>
-                Mean Absolute Error ≈ {{ backtest_mae }} °C, measured on {{ backtest_points }} held-out day(s).
-                This error is computed on data the estimate never saw — not training accuracy.
-            </div>
-            {% endif %}
             {% endif %}
 
             <div class="card">
@@ -263,9 +252,6 @@
                         <div class="info-dot"></div>
                         <div><div class="info-item-title">Minimum Data</div><div class="info-item-desc">At least 3 different dates of readings required per city</div></div>
                     </div>
-                </div>
-                <div class="notice-box" style="margin-top:24px;">
-                    <strong>Limitations:</strong> This is a simple statistical estimate based only on the records uploaded to EarthScape. It is <strong>not</strong> a real weather forecast and does not use live meteorological data. Accuracy depends on the freshness, quality, and amount of your uploaded history. With only a few days of data, estimates may differ substantially from actual conditions. Upload recent, multi-month records to improve reliability.
                 </div>
             </div>
         </div>
